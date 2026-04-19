@@ -1,0 +1,53 @@
+language: go
+name: go_exec_command_user_input
+message: "exec.Command constructed with an interpolated or concatenated string. Build arguments as a fixed list and pass them separately to avoid command injection."
+category: security
+severity: critical
+pattern: >
+  [
+    (
+      (call_expression
+        function: (selector_expression
+          operand: (identifier) @exec_pkg
+          field: (field_identifier) @exec_func
+        )
+        arguments: (argument_list
+          (binary_expression
+            operator: "+"
+          )
+        )
+      ) @go_exec_command_user_input
+      (#eq? @exec_pkg "exec")
+      (#match? @exec_func "^(Command|CommandContext)$")
+    )
+    (
+      (call_expression
+        function: (selector_expression
+          operand: (identifier) @sprintf_exec_pkg
+          field: (field_identifier) @sprintf_exec_func
+        )
+        arguments: (argument_list
+          (call_expression
+            function: (selector_expression
+              operand: (identifier) @fmt_pkg
+              field: (field_identifier) @sprintf_func
+            )
+          )
+        )
+      ) @go_exec_command_user_input
+      (#eq? @sprintf_exec_pkg "exec")
+      (#match? @sprintf_exec_func "^(Command|CommandContext)$")
+      (#eq? @fmt_pkg "fmt")
+      (#eq? @sprintf_func "Sprintf")
+    )
+  ]
+exclude:
+  - "test/**"
+  - "*_test.go"
+  - "tests/**"
+  - "__tests__/**"
+description: |
+  Passing an interpolated or concatenated string as the first argument to
+  exec.Command invites OS command injection. Pass the program and its
+  arguments as separate strings and never inject user input into the
+  program path.

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# Scratch state from acceptance/reward runs
+/baseline*.json
+/*.log
+.globstar/
+/tmp/
+/dist/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Claude Code session scratch
+.claude/
+
+# Local agent secrets (never commit)
+.env
+.env.local
