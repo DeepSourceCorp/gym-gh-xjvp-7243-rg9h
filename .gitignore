@@ -7,7 +7,7 @@ __pycache__/
 
 # Scratch state from acceptance/reward runs
 /baseline*.json
-/*.log
+*.log
 .globstar/
 /tmp/
 /dist/
