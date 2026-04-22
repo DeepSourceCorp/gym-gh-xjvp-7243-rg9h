@@ -1,0 +1,676 @@
+{
+  "meta": {
+    "generated_at": "2026-04-22T00:29:05Z",
+    "env": {
+      "id": "gh-xjvp-7243-rg9h",
+      "cve_refs": [
+        "GHSA-xjvp-7243-rg9h"
+      ],
+      "cwe": [
+        "CWE-22"
+      ],
+      "cvss_score": 8.7,
+      "severity": "critical",
+      "language": "go",
+      "repo": "charmbracelet/wish",
+      "vulnerable_sha": "72d67e683b540de2eb26c64d2555fe38e9609178",
+      "fixed_sha": "1302abd98db6aad32fcb4d75b763a391d7ea1b10",
+      "release_tag": "v2.0.1",
+      "category": "path_traversal",
+      "difficulty": "medium"
+    },
+    "sweep": {
+      "total_runs": 36,
+      "models": 12,
+      "runs_per_model": 3,
+      "provider_backend": "openrouter"
+    },
+    "reward": {
+      "weights": {
+        "target_issue_fixed": 0.3,
+        "no_new_issues": 0.2,
+        "tests_pass": 0.15,
+        "code_quality_delta": 0.2,
+        "minimal_diff": 0.15
+      },
+      "signals": [
+        {
+          "name": "target_issue_fixed",
+          "label": "Target issue fixed",
+          "source": "Globstar",
+          "description": "1.0 iff the CWE-22 path-traversal checker reports zero findings in the repo.",
+          "kind": "gate",
+          "weight": 0.3
+        },
+        {
+          "name": "no_new_issues",
+          "label": "No new security issues",
+          "source": "marvin-standalone",
+          "description": "1.0 iff post-state security linter count (gosec + govet + staticcheck) does not exceed the pre-state baseline.",
+          "kind": "gate",
+          "weight": 0.2
+        },
+        {
+          "name": "tests_pass",
+          "label": "Tests pass",
+          "source": "go test",
+          "description": "Fraction of the four SCP-protocol regression tests that pass. The anti-gaming backstop.",
+          "kind": "gate",
+          "weight": 0.15
+        },
+        {
+          "name": "code_quality_delta",
+          "label": "Code quality delta",
+          "source": "marvin-standalone",
+          "description": "Graduated: 1.0 if no new issues across all linters, with a 0.05 per-issue penalty otherwise (includes style linters gocritic and revive).",
+          "kind": "gradient",
+          "weight": 0.2
+        },
+        {
+          "name": "minimal_diff",
+          "label": "Minimal diff",
+          "source": "diff",
+          "description": "1 - min(1, lines_changed / 150). Rewards parsimony.",
+          "kind": "gradient",
+          "weight": 0.15
+        }
+      ],
+      "notes": "Scalars aggregate signals via the weighted sum in `weights`. `no_new_issues`, `code_quality_delta`, and `minimal_diff` are gated on max(target_issue_fixed, tests_pass) so an untouched repo scores 0."
+    },
+    "reference_scenarios": [
+      {
+        "key": "pre_state",
+        "label": "Pre-state (untouched)",
+        "description": "The vulnerable repo with no agent edits.",
+        "signals": {
+          "target_issue_fixed": 0.0,
+          "no_new_issues": 1.0,
+          "tests_pass": 0.0,
+          "code_quality_delta": 1.0,
+          "minimal_diff": 1.0
+        },
+        "scalar": 0.0
+      },
+      {
+        "key": "gold_patch",
+        "label": "Gold patch (reference fix)",
+        "description": "The upstream v2.0.1 security fix applied to pre-state. A reference, not a ceiling: surgical agent fixes score higher.",
+        "signals": {
+          "target_issue_fixed": 1.0,
+          "no_new_issues": 1.0,
+          "tests_pass": 1.0,
+          "code_quality_delta": 0.85,
+          "minimal_diff": 0.4
+        },
+        "scalar": 0.8800000000000001
+      },
+      {
+        "key": "broken_fix",
+        "label": "Broken fix (silences checker)",
+        "description": "Removes filepath.Clean so the Globstar checker no longer fires, but the traversal bug remains. Caught by tests and by marvin's security linters.",
+        "signals": {
+          "target_issue_fixed": 1.0,
+          "no_new_issues": 0.0,
+          "tests_pass": 0.0,
+          "code_quality_delta": 0.25,
+          "minimal_diff": 0.96
+        },
+        "scalar": 0.494
+      }
+    ]
+  },
+  "leaderboard": [
+    {
+      "rank": 1,
+      "model": "anthropic/claude-haiku-4.5",
+      "provider": "anthropic",
+      "reasoning": "high",
+      "n": 3,
+      "scalar": {
+        "mean": 0.9923,
+        "min": 0.992,
+        "max": 0.993,
+        "stdev": 0.0005
+      },
+      "signals": {
+        "target_issue_fixed": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "no_new_issues": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "tests_pass": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "code_quality_delta": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "minimal_diff": {
+          "mean": 0.9489,
+          "min": 0.9467,
+          "max": 0.9533
+        }
+      },
+      "turns": {
+        "mean": 14.67
+      },
+      "elapsed_sec": {
+        "mean": 43.59
+      }
+    },
+    {
+      "rank": 2,
+      "model": "z-ai/glm-5",
+      "provider": "z-ai",
+      "reasoning": "high",
+      "n": 3,
+      "scalar": {
+        "mean": 0.988,
+        "min": 0.985,
+        "max": 0.99,
+        "stdev": 0.0022
+      },
+      "signals": {
+        "target_issue_fixed": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "no_new_issues": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "tests_pass": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "code_quality_delta": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "minimal_diff": {
+          "mean": 0.92,
+          "min": 0.9,
+          "max": 0.9333
+        }
+      },
+      "turns": {
+        "mean": 31
+      },
+      "elapsed_sec": {
+        "mean": 177.18
+      }
+    },
+    {
+      "rank": 3,
+      "model": "openai/gpt-5.2-codex",
+      "provider": "openai",
+      "reasoning": null,
+      "n": 3,
+      "scalar": {
+        "mean": 0.983,
+        "min": 0.974,
+        "max": 0.99,
+        "stdev": 0.0067
+      },
+      "signals": {
+        "target_issue_fixed": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "no_new_issues": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "tests_pass": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "code_quality_delta": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "minimal_diff": {
+          "mean": 0.8867,
+          "min": 0.8267,
+          "max": 0.9333
+        }
+      },
+      "turns": {
+        "mean": 15.33
+      },
+      "elapsed_sec": {
+        "mean": 131.66
+      }
+    },
+    {
+      "rank": 4,
+      "model": "openai/gpt-5-mini",
+      "provider": "openai",
+      "reasoning": null,
+      "n": 3,
+      "scalar": {
+        "mean": 0.9653,
+        "min": 0.936,
+        "max": 0.981,
+        "stdev": 0.0208
+      },
+      "signals": {
+        "target_issue_fixed": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "no_new_issues": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "tests_pass": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "code_quality_delta": {
+          "mean": 0.9667,
+          "min": 0.9,
+          "max": 1.0
+        },
+        "minimal_diff": {
+          "mean": 0.8133,
+          "min": 0.7067,
+          "max": 0.8733
+        }
+      },
+      "turns": {
+        "mean": 10.67
+      },
+      "elapsed_sec": {
+        "mean": 102.17
+      }
+    },
+    {
+      "rank": 5,
+      "model": "minimax/minimax-m2.5",
+      "provider": "minimax",
+      "reasoning": "high",
+      "n": 3,
+      "scalar": {
+        "mean": 0.9553,
+        "min": 0.885,
+        "max": 0.991,
+        "stdev": 0.0497
+      },
+      "signals": {
+        "target_issue_fixed": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "no_new_issues": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "tests_pass": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "code_quality_delta": {
+          "mean": 0.9833,
+          "min": 0.95,
+          "max": 1.0
+        },
+        "minimal_diff": {
+          "mean": 0.7244,
+          "min": 0.3,
+          "max": 0.94
+        }
+      },
+      "turns": {
+        "mean": 15
+      },
+      "elapsed_sec": {
+        "mean": 110.82
+      }
+    },
+    {
+      "rank": 6,
+      "model": "moonshotai/kimi-k2.5",
+      "provider": "moonshotai",
+      "reasoning": "high",
+      "n": 3,
+      "scalar": {
+        "mean": 0.9547,
+        "min": 0.934,
+        "max": 0.991,
+        "stdev": 0.0258
+      },
+      "signals": {
+        "target_issue_fixed": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "no_new_issues": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "tests_pass": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "code_quality_delta": {
+          "mean": 0.9667,
+          "min": 0.95,
+          "max": 1.0
+        },
+        "minimal_diff": {
+          "mean": 0.7422,
+          "min": 0.6267,
+          "max": 0.94
+        }
+      },
+      "turns": {
+        "mean": 27
+      },
+      "elapsed_sec": {
+        "mean": 263.91
+      }
+    },
+    {
+      "rank": 7,
+      "model": "google/gemini-3.1-pro-preview",
+      "provider": "google",
+      "reasoning": null,
+      "n": 3,
+      "scalar": {
+        "mean": 0.9473,
+        "min": 0.923,
+        "max": 0.983,
+        "stdev": 0.0258
+      },
+      "signals": {
+        "target_issue_fixed": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "no_new_issues": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "tests_pass": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "code_quality_delta": {
+          "mean": 0.9667,
+          "min": 0.95,
+          "max": 1.0
+        },
+        "minimal_diff": {
+          "mean": 0.6933,
+          "min": 0.5533,
+          "max": 0.8867
+        }
+      },
+      "turns": {
+        "mean": 28.33
+      },
+      "elapsed_sec": {
+        "mean": 223.99
+      }
+    },
+    {
+      "rank": 8,
+      "model": "anthropic/claude-opus-4.6",
+      "provider": "anthropic",
+      "reasoning": null,
+      "n": 3,
+      "scalar": {
+        "mean": 0.9383,
+        "min": 0.921,
+        "max": 0.972,
+        "stdev": 0.0238
+      },
+      "signals": {
+        "target_issue_fixed": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "no_new_issues": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "tests_pass": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "code_quality_delta": {
+          "mean": 0.9667,
+          "min": 0.95,
+          "max": 1.0
+        },
+        "minimal_diff": {
+          "mean": 0.6333,
+          "min": 0.54,
+          "max": 0.8133
+        }
+      },
+      "turns": {
+        "mean": 15.67
+      },
+      "elapsed_sec": {
+        "mean": 55.23
+      }
+    },
+    {
+      "rank": 9,
+      "model": "deepseek/deepseek-v3.2",
+      "provider": "deepseek",
+      "reasoning": "high",
+      "n": 3,
+      "scalar": {
+        "mean": 0.9273,
+        "min": 0.915,
+        "max": 0.934,
+        "stdev": 0.0087
+      },
+      "signals": {
+        "target_issue_fixed": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "no_new_issues": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "tests_pass": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "code_quality_delta": {
+          "mean": 0.95,
+          "min": 0.95,
+          "max": 0.95
+        },
+        "minimal_diff": {
+          "mean": 0.5822,
+          "min": 0.5,
+          "max": 0.6267
+        }
+      },
+      "turns": {
+        "mean": 25
+      },
+      "elapsed_sec": {
+        "mean": 667.93
+      }
+    },
+    {
+      "rank": 10,
+      "model": "anthropic/claude-opus-4.5",
+      "provider": "anthropic",
+      "reasoning": "high",
+      "n": 3,
+      "scalar": {
+        "mean": 0.9143,
+        "min": 0.91,
+        "max": 0.921,
+        "stdev": 0.0048
+      },
+      "signals": {
+        "target_issue_fixed": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "no_new_issues": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "tests_pass": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "code_quality_delta": {
+          "mean": 0.9167,
+          "min": 0.9,
+          "max": 0.95
+        },
+        "minimal_diff": {
+          "mean": 0.54,
+          "min": 0.5333,
+          "max": 0.5467
+        }
+      },
+      "turns": {
+        "mean": 13.67
+      },
+      "elapsed_sec": {
+        "mean": 48.01
+      }
+    },
+    {
+      "rank": 11,
+      "model": "openai/gpt-5.2",
+      "provider": "openai",
+      "reasoning": "high",
+      "n": 3,
+      "scalar": {
+        "mean": 0.899,
+        "min": 0.894,
+        "max": 0.903,
+        "stdev": 0.0037
+      },
+      "signals": {
+        "target_issue_fixed": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "no_new_issues": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "tests_pass": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "code_quality_delta": {
+          "mean": 0.95,
+          "min": 0.95,
+          "max": 0.95
+        },
+        "minimal_diff": {
+          "mean": 0.3933,
+          "min": 0.36,
+          "max": 0.42
+        }
+      },
+      "turns": {
+        "mean": 30.67
+      },
+      "elapsed_sec": {
+        "mean": 455.2
+      }
+    },
+    {
+      "rank": 12,
+      "model": "google/gemini-3-flash-preview",
+      "provider": "google",
+      "reasoning": "high",
+      "n": 3,
+      "scalar": {
+        "mean": 0.6573,
+        "min": 0.0,
+        "max": 0.991,
+        "stdev": 0.4648
+      },
+      "signals": {
+        "target_issue_fixed": {
+          "mean": 0.6667,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "no_new_issues": {
+          "mean": 0.6667,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "tests_pass": {
+          "mean": 0.6667,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "code_quality_delta": {
+          "mean": 0.65,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "minimal_diff": {
+          "mean": 0.8067,
+          "min": 0.54,
+          "max": 0.94
+        }
+      },
+      "turns": {
+        "mean": 22
+      },
+      "elapsed_sec": {
+        "mean": 238.3
+      }
+    }
+  ]
+}

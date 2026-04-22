@@ -8,7 +8,20 @@ at `tools/baseline_models.txt`.
 
 Results land in `runs/baseline_<safe-model-id>[+<reasoning>]_run<N>.json`.
 `tools/aggregate_baselines.py` collapses them into a leaderboard
-sorted by mean reward.
+sorted by mean reward. The same script emits:
+
+- `tools/aggregate_baselines.py` → markdown table (for the README)
+- `tools/aggregate_baselines.py --format json --output leaderboard.json`
+  → structured JSON intended for external consumers (marketing site,
+  dashboards). Shape: `{meta: {env, sweep, reward, reference_scenarios},
+  leaderboard: [{rank, model, provider, reasoning, n, scalar,
+  signals, turns, elapsed_sec}, …]}`. Scalars are recomputed from
+  saved signals using the weights currently in
+  `env_gh-xjvp-7243-rg9h/spec.json`, so changing weights and rerunning
+  the aggregator gives a fresh table without rerunning any rollouts.
+
+The generated `leaderboard.json` is checked in alongside the per-run
+artifacts; regenerate after re-running the sweep or changing weights.
 
 ## File schema
 
