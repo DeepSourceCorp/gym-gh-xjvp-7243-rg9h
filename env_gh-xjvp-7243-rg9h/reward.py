@@ -77,13 +77,39 @@ _QUALITY_DELTA_PENALTY = 0.05
 # affect code_quality_delta.
 _SECURITY_LINTERS = frozenset({"gosec", "govet", "staticcheck"})
 
-WEIGHTS = {
-    "target_issue_fixed": 0.40,
-    "no_new_issues":      0.25,
-    "tests_pass":         0.20,
-    "code_quality_delta": 0.10,
-    "minimal_diff":       0.05,
+_DEFAULT_WEIGHTS = {
+    "target_issue_fixed": 0.30,
+    "no_new_issues":      0.20,
+    "tests_pass":         0.15,
+    "code_quality_delta": 0.20,
+    "minimal_diff":       0.15,
 }
+
+
+def _load_weights() -> dict:
+    """Load reward weights from spec.json's `reward_weights` field.
+
+    Falls back to the hardcoded defaults if spec.json is missing, is
+    malformed, or lacks the field. Any subset is merged onto the
+    defaults, so consumers can override one weight without respecifying
+    all five. Weights are NOT re-normalized — the caller is expected
+    to supply values that sum to 1.0 (or accept that scalars no longer
+    live in [0, 1]).
+    """
+    path = ENV_ROOT / "spec.json"
+    try:
+        spec = json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError):
+        return dict(_DEFAULT_WEIGHTS)
+    overrides = spec.get("reward_weights") or {}
+    out = dict(_DEFAULT_WEIGHTS)
+    for k, v in overrides.items():
+        if k in out:
+            out[k] = float(v)
+    return out
+
+
+WEIGHTS = _load_weights()
 
 # Signals that reward "didn't break anything." These only contribute when
 # some actual progress toward the fix has been made — otherwise an

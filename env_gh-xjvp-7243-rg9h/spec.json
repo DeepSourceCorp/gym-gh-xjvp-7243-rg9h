@@ -14,10 +14,10 @@
   "difficulty_estimate": "medium",
   "deepsource_gym_version": "0.1.0",
   "reward_weights": {
-    "target_issue_fixed": 0.40,
-    "no_new_issues":      0.25,
-    "tests_pass":         0.20,
-    "code_quality_delta": 0.10,
-    "minimal_diff":       0.05
+    "target_issue_fixed": 0.30,
+    "no_new_issues":      0.20,
+    "tests_pass":         0.15,
+    "code_quality_delta": 0.20,
+    "minimal_diff":       0.15
   }
 }

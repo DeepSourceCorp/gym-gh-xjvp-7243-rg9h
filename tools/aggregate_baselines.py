@@ -5,17 +5,26 @@ Aggregate per-run baseline files into a summary table.
 Reads baselines/runs/baseline_<model>_run<i>.json files and emits a
 markdown table ordered by mean reward. Each row reports mean ± range
 for the scalar plus per-signal means.
+
+Scalars are recomputed from the signals using the current weights in
+env_gh-xjvp-7243-rg9h/spec.json (via reward.py), not the `reward` field
+that was stamped into the JSON at rollout time. That way reweighting
+a run doesn't require re-running it.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import statistics
+import sys
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNS_DIR = ROOT / "baselines" / "runs"
+ENV_DIR = ROOT / "env_gh-xjvp-7243-rg9h"
+sys.path.insert(0, str(ENV_DIR))
+import reward as reward_mod  # noqa: E402 — after sys.path tweak
 
 
 def main() -> int:
@@ -38,7 +47,10 @@ def main() -> int:
 
     rows = []
     for model, rs in grouped.items():
-        scalars = [r["reward"] for r in rs]
+        # Recompute scalars from signals so they always reflect the
+        # weights currently in spec.json, not whatever was cached in
+        # the per-run JSON at rollout time.
+        scalars = [reward_mod.scalar_reward(r["reward_vec"]) for r in rs]
         turns   = [r["turns_used"] for r in rs]
         elapsed = [r["elapsed_sec"] for r in rs]
         vec_keys = ["target_issue_fixed", "no_new_issues", "tests_pass",
