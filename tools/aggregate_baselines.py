@@ -59,16 +59,21 @@ def main() -> int:
 
     rows.sort(key=lambda r: r["reward_mean"], reverse=True)
 
-    print("| Model | Runs | Reward (mean) | Range | Turns | Time | target | tests | no_new | diff |")
-    print("|---|---:|---:|---|---:|---:|---:|---:|---:|---:|")
+    # Per-signal means exposed alongside the scalar — the individual
+    # signals are the point, the scalar is the aggregate. Order of the
+    # signal columns mirrors the reward-vector section in the root
+    # README.
+    print("| Model | N | Scalar | Range | `target` | `tests` | `no_new` | `quality` | `diff` | Turns | Time |")
+    print("|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|")
     for r in rows:
         rng = f"{r['reward_min']:.3f}–{r['reward_max']:.3f}"
         vm = r["vec_means"]
-        print("| {model} | {n} | **{rm:.3f}** | {rng} | {t:.0f} | {e:.0f}s | {tgt:.2f} | {ts:.2f} | {nn:.2f} | {d:.2f} |".format(
+        print("| {model} | {n} | **{rm:.3f}** | {rng} | {tgt:.2f} | {ts:.2f} | {nn:.2f} | {q:.2f} | {d:.2f} | {t:.0f} | {e:.0f}s |".format(
             model=r["model"], n=r["n"], rm=r["reward_mean"], rng=rng,
-            t=r["turns_mean"], e=r["time_mean"],
             tgt=vm["target_issue_fixed"], ts=vm["tests_pass"],
-            nn=vm["no_new_issues"], d=vm["minimal_diff"],
+            nn=vm["no_new_issues"],       q=vm["code_quality_delta"],
+            d=vm["minimal_diff"],
+            t=r["turns_mean"], e=r["time_mean"],
         ))
 
     return 0

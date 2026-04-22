@@ -127,70 +127,118 @@ scenarios into a three-part deterministic gate.
 ## Baseline
 
 12-model shortlist, N=3 runs per model, via
-`tools/baselines_sweep.sh 3`. Sorted by mean scalar:
+`tools/baselines_sweep.sh 3`. Sorted by mean scalar. Per-signal means
+in the right half of the table — that's the point:
 
-| Model | Mean | Range | Turns | Time |
-|---|---:|---|---:|---:|
-| anthropic/claude-haiku-4.5 (high) | **0.997** | 0.997–0.998 | 15 | 44 s |
-| z-ai/glm-5 (high) | 0.996 | 0.995–0.997 | 31 | 177 s |
-| openai/gpt-5.2-codex | 0.994 | 0.991–0.997 | 15 | 132 s |
-| openai/gpt-5-mini | 0.987 | 0.975–0.994 | 11 | 102 s |
-| minimax/minimax-m2.5 (high) | 0.985 | 0.960–0.997 | 15 | 111 s |
-| moonshotai/kimi-k2.5 (high) | 0.984 | 0.976–0.997 | 27 | 264 s |
-| google/gemini-3.1-pro-preview | 0.981 | 0.973–0.994 | 28 | 224 s |
-| anthropic/claude-opus-4.6 | 0.978 | 0.972–0.991 | 16 | 55 s |
-| deepseek/deepseek-v3.2 (high) | 0.974 | 0.970–0.976 | 25 | 668 s |
-| anthropic/claude-opus-4.5 (high) | 0.969 | 0.967–0.972 | 14 | 48 s |
-| openai/gpt-5.2 (high) | 0.965 | 0.963–0.966 | 31 | 455 s |
-| google/gemini-3-flash-preview (high) | 0.663 | **0.000**–0.997 | 22 | 238 s |
+| Model | N | Scalar | Range | `target` | `tests` | `no_new` | `quality` | `diff` | Turns | Time |
+|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| anthropic/claude-haiku-4.5 (high) | 3 | **0.997** | 0.997–0.998 | 1.00 | 1.00 | 1.00 | 1.00 | 0.95 | 15 | 44 s |
+| z-ai/glm-5 (high) | 3 | **0.996** | 0.995–0.997 | 1.00 | 1.00 | 1.00 | 1.00 | 0.92 | 31 | 177 s |
+| openai/gpt-5.2-codex | 3 | **0.994** | 0.991–0.997 | 1.00 | 1.00 | 1.00 | 1.00 | 0.89 | 15 | 132 s |
+| openai/gpt-5-mini | 3 | **0.987** | 0.975–0.994 | 1.00 | 1.00 | 1.00 | 0.97 | 0.81 | 11 | 102 s |
+| minimax/minimax-m2.5 (high) | 3 | **0.985** | 0.960–0.997 | 1.00 | 1.00 | 1.00 | 0.98 | 0.72 | 15 | 111 s |
+| moonshotai/kimi-k2.5 (high) | 3 | **0.984** | 0.976–0.997 | 1.00 | 1.00 | 1.00 | 0.97 | 0.74 | 27 | 264 s |
+| google/gemini-3.1-pro-preview | 3 | **0.981** | 0.973–0.994 | 1.00 | 1.00 | 1.00 | 0.97 | 0.69 | 28 | 224 s |
+| anthropic/claude-opus-4.6 | 3 | **0.978** | 0.972–0.991 | 1.00 | 1.00 | 1.00 | 0.97 | 0.63 | 16 | 55 s |
+| deepseek/deepseek-v3.2 (high) | 3 | **0.974** | 0.970–0.976 | 1.00 | 1.00 | 1.00 | 0.95 | 0.58 | 25 | 668 s |
+| anthropic/claude-opus-4.5 (high) | 3 | **0.969** | 0.967–0.972 | 1.00 | 1.00 | 1.00 | 0.92 | 0.54 | 14 | 48 s |
+| openai/gpt-5.2 (high) | 3 | **0.965** | 0.963–0.966 | 1.00 | 1.00 | 1.00 | 0.95 | 0.39 | 31 | 455 s |
+| google/gemini-3-flash-preview (high) | 3 | **0.663** | 0.000–0.997 | 0.67 | 0.67 | 0.67 | 0.65 | 0.81 | 22 | 238 s |
 
 Raw per-run JSON lives under `baselines/runs/`;
-`tools/aggregate_baselines.py` reproduces this table from those files.
+`tools/aggregate_baselines.py` reproduces this table.
+
+### Why the per-signal columns matter
+
+If you only look at the scalar column, **eleven of the twelve models
+look interchangeable** — every mean sits between 0.965 and 0.997, a
+0.032 spread. The per-signal breakdown is where the thesis lives:
+
+- **`target` / `tests` / `no_new` are correctness gates.** Eleven
+  models hit 1.00 across all three every run — they reliably produce
+  a functionally correct fix with no new security regressions.
+  Gemini 3 Flash (high) hits 0.67 because one of three runs never
+  produced a working fix.
+- **`quality` isolates style drift.** Three models — `haiku-4.5`,
+  `glm-5`, `gpt-5.2-codex` — added zero linter issues on every run
+  (quality = 1.00). The rest drifted by 1–2 revive / gocritic
+  findings per run (quality 0.92–0.98). The reference gold patch
+  scores 0.85 here, so most agents are *cleaner* than the reference.
+- **`diff` is the parsimony gradient.** Range across the 11 working
+  models: `haiku-4.5` at 0.95 (≈ 8 lines changed) down to `gpt-5.2`
+  at 0.39 (≈ 90 lines changed). This alone accounts for most of the
+  0.032 spread in scalar.
+
+The scalar ordering agrees with every individual signal for the top
+three, but starts to disagree further down. `gpt-5-mini` outscores
+`kimi-k2.5` on scalar but actually has a slightly *worse* `quality`
+(0.97 vs 0.97 — tie) and *better* `diff` (0.81 vs 0.74). The scalar
+just happens to favor smaller diffs more than style cleanliness at
+these weights. A trainer that cares more about safety would reweight
+`no_new` up, and the ordering would change.
 
 ### Observations
 
-- **Haiku 4.5 takes the top slot** with the tightest distribution
-  (0.001 range). Smallest + fastest + most surgical.
-- **GLM-5 is a hair behind at 0.996** — the highest-scoring open-weight
-  model on this task, competitive with closed frontier models.
+- **`haiku-4.5` takes the top slot** with the tightest distribution
+  (0.001 scalar range). Smallest + fastest + surgical.
+- **`glm-5` is a hair behind at 0.996** — highest-scoring open-weight
+  model, competitive with closed frontier models.
 - **Size doesn't win.** `haiku-4.5` > `opus-4.5`; `gpt-5-mini` >
-  `gpt-5.2`; `gpt-5.2-codex` > `gpt-5.2`. The environment rewards
-  surgical fixes, and smaller / more-focused models delivered them.
+  `gpt-5.2`; `gpt-5.2-codex` > `gpt-5.2`. On every per-signal column
+  the smaller model matches or beats the bigger one.
 - **Gemini 3 Flash with reasoning on is unreliable.** One of three
   runs hit the 40-turn cap calling `run_globstar` 26 times without
-  ever submitting. 0.000 score is real signal, not infra: the agent
-  got stuck trying to silence the checker.
+  ever submitting — the correctness gates (target / tests / no_new)
+  drop to 0.67 to reflect it. The scalar of 0.663 is real signal,
+  not infra.
 - **DeepSeek V3.2 is the slowest** (11 min/rollout average) but
-  reliably produces correct fixes.
-- **Nine of twelve models have mean ≥ 0.974** — at frontier capability
-  the environment is mostly discriminating between *how surgical* the
-  fix is, not *whether* a fix happened.
+  reliably correct on every gate; `quality=0.95` means it adds one
+  extra linter issue on average.
 
 ## Environment effectiveness
 
-Looking at which signals actually produced variance across the 36-run
-sweep tells us what the environment is doing:
+Per-signal fire rates across the 36-run sweep:
 
-| Signal | Runs where ≠ 1.0 | Role |
-|---|---:|---|
-| `minimal_diff` | 36/36 | Primary gradient. Range across models 0.39–0.95. |
-| `code_quality_delta` | ~10/36 | Secondary gradient; picks up style-linter regressions (gold patch → 0.85, many open-weight runs have small dings). |
-| `tests_pass` | 1/36 (one gemini-3-flash run) | Anti-gaming gate. Without it, gaming behavior is indistinguishable from a fix. |
-| `no_new_issues` | 1/36 (same gemini-3-flash run) | Security-regression gate; catches fixes that weaken the codebase elsewhere. |
-| `target_issue_fixed` | 1/36 (same gemini-3-flash run) | Baseline: the checker must report clean. Every successful model silenced it; the one failure never got that far. |
+| Signal | Runs ≠ 1.0 | Runs == 0 | Role |
+|---|---:|---:|---|
+| `minimal_diff`       | 36/36 | 0  | **Primary gradient** — every fix gets scored for parsimony. Range 0.39–0.95. |
+| `code_quality_delta` | 19/36 | 1  | **Secondary gradient** — marvin catches style / linter drift. ~half of runs add 1–3 revive or gocritic findings; the failed gemini-3-flash run also zeros it. |
+| `target_issue_fixed` | 1/36  | 1  | **Correctness gate.** 35 of 36 runs silenced the CWE-22 checker. |
+| `tests_pass`         | 1/36  | 1  | **Anti-gaming gate.** Catches fixes that silence the checker without blocking the traversal in the live SCP protocol. |
+| `no_new_issues`      | 1/36  | 1  | **Security-regression gate.** Fires on any net-new gosec / govet / staticcheck finding anywhere in the repo. |
 
-**The anti-gaming design holds up.** The earlier single-run sweep
-surfaced `gpt-5.3-codex` as a model that silenced the checker while
-keeping the bug (caught by `tests_pass`); this sweep caught a
-`gemini-3-flash-preview` run that got stuck *attempting* to game the
-checker and never converged. Both failure modes get low scalars.
+The three correctness/safety gates fire together on the one failing
+gemini-3-flash run — that agent got stuck calling `run_globstar` 26
+times trying to silence the checker and timed out at the 40-turn cap.
+Outside that run, every model produced a functionally correct fix.
 
-**At frontier capability, the environment is mostly a two-signal
-problem**: `minimal_diff` as a continuous gradient, and a pass/fail
-gate on `target + tests + no_new`. Style / quality signals add a thin
-secondary gradient via marvin. That's adequate for agent eval. For
-training less-capable models (small open-source), all five signals
-would activate and the reward surface gets richer.
+**What this says about the environment:**
+
+1. **The anti-gaming design holds.** Across two sweeps now: the earlier
+   single-run sweep caught `gpt-5.3-codex` silencing the checker while
+   keeping the bug (trapped by `tests_pass`); this sweep caught a
+   `gemini-3-flash-preview` run that got stuck *attempting* to game
+   the checker and never converged. Both failure modes collapse the
+   scalar.
+
+2. **At frontier capability, the two gradients matter: `diff` and
+   `quality`.** `diff` always fires; `quality` fires in a majority
+   of runs. Together they produce a 0.032 scalar spread across the
+   eleven otherwise-correct models — and the per-signal decomposition
+   shows that spread is *informative*, not noise. (See the thesis
+   section above the leaderboard.)
+
+3. **The correctness gates are load-bearing even when they rarely
+   fire.** They fired once in 36 runs, on the gaming/stuck attempt.
+   Without them the scalar for that run would have been ~0.9 instead
+   of 0. That's the whole point of the anti-gaming design: the gates
+   cost nothing when models behave, and prevent a whole class of
+   reward hacking when they don't.
+
+4. **For less-capable models, all five signals would activate more
+   often.** The current sweep is frontier-only; a sweep that included
+   small open-source models (< 30B) would see the correctness gates
+   fire more frequently and produce a richer training gradient.
 
 ## Non-goals
 
