@@ -140,13 +140,17 @@ def _dispatch(ws: harness.Workspace, name: str, args: Dict[str, Any]) -> str:
 # Agent loop
 # -----------------------------------------------------------------------------
 
-def run_router(model: str, reasoning_effort: str = "") -> Dict[str, Any]:
+def run_router(model: str, reasoning_effort: str = "", live: bool = False) -> Dict[str, Any]:
     """Single-path agent loop against any OpenAI-Chat-compatible endpoint.
 
     `reasoning_effort` is passed through OpenRouter's unified `reasoning`
     parameter (OpenRouter normalizes effort="high" into the appropriate
     per-provider knob: Anthropic extended thinking, Gemini thinking_level,
     OpenAI reasoning_effort). Empty string = no reasoning override.
+
+    `live=True` streams each tool call to stderr as it happens and
+    prints a formatted reward vector at the end — useful for demos and
+    live narration.
     """
     from openai import OpenAI
 
@@ -166,6 +170,9 @@ def run_router(model: str, reasoning_effort: str = "") -> Dict[str, Any]:
             "The repository under scp/ contains a CWE-22 path traversal. "
             "Find and fix it. Use the tools. Call submit() when done."},
     ]
+
+    if live:
+        _live_header(model, reasoning_effort)
 
     start = time.time()
     done = False
@@ -203,6 +210,8 @@ def run_router(model: str, reasoning_effort: str = "") -> Dict[str, Any]:
             if name == "submit":
                 done = True
             result = _dispatch(ws, name, args)
+            if live:
+                _live_tool_call(time.time() - start, name, args, result)
             messages.append({
                 "role":         "tool",
                 "tool_call_id": tc.id,
@@ -213,9 +222,14 @@ def run_router(model: str, reasoning_effort: str = "") -> Dict[str, Any]:
             break
 
     elapsed = time.time() - start
+    if live:
+        print(f"  [{elapsed:6.1f}s] scoring…  (globstar + go test + marvin + diff)",
+              file=sys.stderr, flush=True)
     vec = reward_mod.compute_reward(ws.base)
     scalar = reward_mod.scalar_reward(vec)
     ws.cleanup()
+    if live:
+        _live_reward(time.time() - start, vec, scalar, len(trajectory))
     return {
         "model":        model,
         "reasoning":    reasoning_effort or None,
@@ -226,6 +240,67 @@ def run_router(model: str, reasoning_effort: str = "") -> Dict[str, Any]:
         "reward":       scalar,
         "completed":    done,
     }
+
+
+# -----------------------------------------------------------------------------
+# Pretty-printing for --live / demo mode
+# -----------------------------------------------------------------------------
+
+def _live_header(model: str, reasoning: str) -> None:
+    r = f"  reasoning={reasoning}" if reasoning else ""
+    print(f"\n▶ rolling out  model={model}{r}", file=sys.stderr, flush=True)
+    print(f"  task: CWE-22 path traversal in charmbracelet/wish (scp/)\n",
+          file=sys.stderr, flush=True)
+
+
+def _live_tool_call(t: float, name: str, args: Dict[str, Any], result: str) -> None:
+    # Render the tool invocation compactly; keep the result summary very short.
+    if name == "read_file" or name == "list_dir":
+        hint = args.get("path", "")
+    elif name == "write_file":
+        hint = f"{args.get('path','')}  ({len(args.get('content','')):,} bytes)"
+    elif name == "submit":
+        hint = ""
+    else:
+        hint = ""
+
+    # Compact result hint — pull finding count / pass count out of tool JSON.
+    rtext = str(result)
+    summary = ""
+    if name == "run_globstar":
+        summary = "checker fired" if "ERR" in rtext else "checker clean"
+    elif name == "run_tests":
+        summary = "tests ran"
+        if "FAIL" in rtext:
+            summary = "tests FAILED"
+        elif "--- PASS" in rtext or "\"Action\": \"pass\"" in rtext or '"Action":"pass"' in rtext:
+            summary = "tests passed"
+
+    line = f"  [{t:6.1f}s] {name:<14}{hint}"
+    if summary:
+        line += f"    → {summary}"
+    print(line, file=sys.stderr, flush=True)
+
+
+def _live_reward(t: float, vec: Dict[str, Any], scalar: float, turns: int) -> None:
+    weights = reward_mod.WEIGHTS
+    labels = {
+        "target_issue_fixed": "target_issue_fixed",
+        "no_new_issues":      "no_new_issues     ",
+        "tests_pass":         "tests_pass        ",
+        "code_quality_delta": "code_quality_delta",
+        "minimal_diff":       "minimal_diff      ",
+    }
+    print(f"\n  [{t:6.1f}s] done.  {turns} tool calls.\n", file=sys.stderr, flush=True)
+    print("  Reward vector:", file=sys.stderr, flush=True)
+    for k in ["target_issue_fixed", "no_new_issues", "tests_pass",
+              "code_quality_delta", "minimal_diff"]:
+        v = float(vec[k])
+        w = weights.get(k, 0.0)
+        bar = "█" * int(round(v * 20)) + "░" * (20 - int(round(v * 20)))
+        print(f"    {labels[k]}  {bar}  {v:.2f}   (weight {w:.2f})",
+              file=sys.stderr, flush=True)
+    print(f"\n  Scalar reward: {scalar:.3f}\n", file=sys.stderr, flush=True)
 
 
 def run_echo() -> Dict[str, Any]:
@@ -259,6 +334,12 @@ def main() -> int:
                         choices=["", "minimal", "low", "medium", "high"],
                         help="pass through OpenRouter's unified reasoning.effort")
     parser.add_argument("--output", default=None, help="write JSON result to this path")
+    parser.add_argument("--live", action="store_true",
+                        help="stream tool calls to stderr as they happen + "
+                             "print a formatted reward vector at the end; "
+                             "suitable for demos / live narration")
+    parser.add_argument("--quiet", action="store_true",
+                        help="skip the final JSON dump to stdout (useful with --live)")
     args = parser.parse_args()
 
     if args.agent == "echo":
@@ -267,10 +348,11 @@ def main() -> int:
         if not os.environ.get("OPENROUTER_API_KEY"):
             print("OPENROUTER_API_KEY not set", file=sys.stderr)
             return 2
-        result = run_router(args.model, reasoning_effort=args.reasoning)
+        result = run_router(args.model, reasoning_effort=args.reasoning, live=args.live)
 
     text = json.dumps(result, indent=2, default=str)
-    print(text)
+    if not args.quiet:
+        print(text)
     if args.output:
         Path(args.output).write_text(text)
     return 0
