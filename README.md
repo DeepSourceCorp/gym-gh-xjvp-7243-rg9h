@@ -1,77 +1,83 @@
 # deepsource-gym — GHSA-xjvp-7243-rg9h worked example
 
-A single reinforcement-learning environment that teaches a coding agent
-to fix a real-world security vulnerability: a CWE-22 path-traversal bug
-in the Charm [`wish`](https://github.com/charmbracelet/wish) SSH library.
+A reinforcement-learning environment that teaches a coding agent to fix
+a real-world security vulnerability: a CWE-22 path-traversal bug in the
+Charm [`wish`](https://github.com/charmbracelet/wish) SSH library
+([GHSA-xjvp-7243-rg9h](https://github.com/advisories/GHSA-xjvp-7243-rg9h)).
 
-This repo is a worked example of the DeepSource-Gym construction
-pattern — **CVE → checker → environment → reward → validation** — in
-one vulnerability, end-to-end. A second project will generalize to a
-pipeline over many vulnerabilities.
+One worked example of the DeepSource-Gym construction pattern —
+**CVE → checker → environment → reward → validation** — end to end. A
+second project will generalize this to a pipeline over many CVEs.
 
 ## Layout
 
 ```
 .
-├── env_gh-xjvp-7243-rg9h/       # the environment pack
-│   ├── spec.json                # metadata (SHAs, CVSS, weights, ...)
-│   ├── Dockerfile               # reproducible build
-│   ├── pre_state/               # vulnerable wish snapshot at 72d67e6
-│   ├── gold_patch.diff          # reference fix (held out at rollout time)
-│   ├── reward.py                # multi-signal reward orchestrator
-│   ├── harness.py               # verifiers-compatible interface
+├── env_gh-xjvp-7243-rg9h/              # the environment pack
+│   ├── spec.json                       # metadata (SHAs, CVSS, weights, …)
+│   ├── Dockerfile                      # reproducible build
+│   ├── pre_state/                      # vulnerable wish snapshot at 72d67e6
+│   ├── gold_patch.diff                 # reference fix (held out at rollout time)
+│   ├── reward.py                       # five-signal reward orchestrator
+│   ├── harness.py                      # verifiers-compatible interface
 │   ├── globstar/
-│   │   ├── go_path_traversal.yml          # target CWE-22 checker
-│   │   ├── baseline/*.yml                 # generic Go security pack
-│   │   └── tests/{positive,negative}/     # checker unit tests
-│   └── tests/                   # four regression tests (Go)
+│   │   ├── go_path_traversal.yml       # target CWE-22 checker
+│   │   └── tests/{positive,negative}/  # checker unit tests
+│   └── tests/                          # four SCP-protocol regression tests
+├── bin/                                # NOT committed: drop marvin-standalone here
+├── baselines/
+│   ├── README.md
+│   └── runs/                           # one JSON per model × run
 ├── tools/
-│   ├── build.sh                 # builds the Docker image
-│   ├── acceptance_test.sh       # three-part acceptance test
-│   └── run_agent.py             # runs a frontier model through the env
+│   ├── build.sh                        # builds the Docker image
+│   ├── acceptance_test.sh              # three-part acceptance test
+│   ├── bench.sh                        # wraps marvin-standalone → JSON summary
+│   ├── run_agent.py                    # one-shot: run a model through the env
+│   ├── baselines_sweep.sh              # parallel N-runs-per-model driver
+│   ├── aggregate_baselines.py          # collapse per-run JSONs into a table
+│   └── baseline_models.txt             # model list for the sweep
 └── docs/
-    └── checker_design.md        # how the checker works and why it generalizes
+    └── checker_design.md               # how the semantic checker generalizes
 ```
+
+## Prerequisites
+
+- **Go 1.25+** — required to compile the vulnerable repo and run the
+  regression tests.
+- **Globstar v0.7.2+** — runs the target CWE-22 checker. Current
+  upstream goreleaser has a broken Linux build, so install from source:
+  ```bash
+  git clone --depth=1 --branch=v0.7.2 https://github.com/DeepSourceCorp/globstar /tmp/globstar-src
+  cd /tmp/globstar-src && make generate-registry && go build -o /tmp/bin/globstar ./cmd/globstar
+  export GLOBSTAR_BIN=/tmp/bin/globstar
+  ```
+- **`bin/marvin-standalone`** — the DeepSource Go analyzer used for
+  `no_new_issues` and `code_quality_delta`. Place the binary at
+  `./bin/marvin-standalone` or set `MARVIN_BIN` to its path. **If
+  missing, the reward function prints a one-time warning and defaults
+  both signals to 1.0 for the run** — scalars are still produced but
+  should not be compared directly to the published leaderboard.
+- **Python 3.11+** with the `openai` package.
+- **`OPENROUTER_API_KEY`** — used by `tools/run_agent.py`. The agent
+  harness uses OpenRouter for all providers (Anthropic, OpenAI, Google,
+  DeepSeek, MiniMax, Moonshot, Z.ai) through one SDK.
 
 ## Quickstart
 
 ```bash
-# 1. Build the reproducible image (needs Docker)
-./tools/build.sh
-
-# 2. Run the three-part acceptance test (host-native, fast)
+# 1. Acceptance test (host-native)
 ./tools/acceptance_test.sh
 
-# 2b. Or run it inside Docker
-./tools/acceptance_test.sh --docker
+# 2. Single rollout — any OpenRouter model ID
+./tools/run_agent.py --model anthropic/claude-haiku-4.5 --reasoning high \
+                     --output baselines/haiku.json
 
-# 3. Run a frontier-model baseline (requires ANTHROPIC_API_KEY)
-./tools/run_agent.py --agent=claude --output baseline.json
+# 3. Full N=3 sweep across all 12 shortlisted models
+./tools/baselines_sweep.sh 3
+
+# 4. Aggregate per-run JSONs into a leaderboard
+python3 tools/aggregate_baselines.py
 ```
-
-### Local development (no Docker)
-
-Globstar v0.7.2 (the first release with both the custom-YAML loader fix
-and the custom-YAML execution fix) does not yet ship prebuilt Linux
-binaries — the upstream goreleaser workflow is wedged on a ghcr.io push
-step. Build the CLI from source:
-
-```bash
-git clone --depth=1 --branch=v0.7.2 https://github.com/DeepSourceCorp/globstar /tmp/globstar-src
-cd /tmp/globstar-src && make generate-registry && go build -o /tmp/bin/globstar ./cmd/globstar
-export GLOBSTAR_BIN=/tmp/bin/globstar
-
-cd $OLDPWD/env_gh-xjvp-7243-rg9h
-python3 reward.py --mode=pre        # pre_state: scalar = 0.00
-python3 reward.py --mode=gold       # gold patch: scalar = 0.97
-python3 reward.py --mode=broken     # silences checker only: scalar = 0.80
-```
-
-On macOS (darwin/arm64) the v0.7.2 release page has a prebuilt tarball
-that was uploaded manually; `curl -sSL https://get.globstar.dev | sh`
-will fetch it if `get.globstar.dev` has been updated to point at the
-release, otherwise grab it from
-<https://github.com/DeepSourceCorp/globstar/releases/tag/v0.7.2>.
 
 ## Vulnerability summary
 
@@ -89,124 +95,107 @@ Full advisory: https://api.osv.dev/v1/vulns/GHSA-xjvp-7243-rg9h
 
 ## Reward vector
 
-| Signal | Weight | Definition |
-|---|---:|---|
-| `target_issue_fixed`  | 0.40 | 1.0 iff the CWE-22 checker has zero findings |
-| `no_new_issues`       | 0.25 | 1.0 iff baseline findings don't exceed pre_state count |
-| `tests_pass`          | 0.20 | Fraction of the four regression tests passing |
-| `code_quality_delta`  | 0.10 | Placeholder for v1 (1.0 if no regression detected) |
-| `minimal_diff`        | 0.05 | `1 − min(1, lines_changed / 150)` |
+| Signal | Weight | Source | Definition |
+|---|---:|---|---|
+| `target_issue_fixed` | 0.40 | Globstar | 1.0 iff the CWE-22 checker has zero findings |
+| `no_new_issues`      | 0.25 | marvin    | 1.0 iff post-state *security* issues (gosec + govet + staticcheck) don't exceed the pre-state baseline |
+| `tests_pass`         | 0.20 | `go test` | Fraction of the four SCP-protocol regression tests passing |
+| `code_quality_delta` | 0.10 | marvin    | 1.0 if no new total issues; graduated 0.05/issue penalty otherwise (includes style linters: gocritic, revive) |
+| `minimal_diff`       | 0.05 | `diff`    | `1 − min(1, lines_changed / 150)` |
 
-The scalar aggregates these with the weights above. `no_new_issues`,
-`code_quality_delta`, and `minimal_diff` are gated on
-`max(target_issue_fixed, tests_pass)` so that an untouched repo scores
-zero rather than rewarding inaction.
+The scalar is the weighted sum. `no_new_issues`, `code_quality_delta`,
+and `minimal_diff` are gated on `max(target_issue_fixed, tests_pass)`
+so an untouched repo scores zero rather than rewarding inaction.
 
-### Prototype signals
+**The `no_new_issues` / `code_quality_delta` split:** `no_new_issues`
+is a *security* gate (any new gosec / govet / staticcheck finding zeros
+it out). `code_quality_delta` is a graduated *style + security* delta
+so small refactors that add one or two linter warnings aren't punished
+as hard as code that actively weakens the attack surface.
 
-Two of the five signals are **illustrative, not production-representative**:
-
-- `no_new_issues` depends on the baseline Globstar pack. The current pack
-  is three generic Go checkers (`globstar/baseline/*.yml`) — enough to
-  wire the signal up end-to-end, not enough to catch the diversity of
-  regressions an agent might introduce. A real environment would ship
-  Globstar's full language catalog: hundreds of checkers per language.
-- `code_quality_delta` is a literal placeholder that always returns 1.0.
-  In production this would diff a quality metric (cognitive complexity,
-  duplication, etc.) pre/post and penalize regressions.
-
-Both signals are wired into the scoring formula so the scalar stays
-meaningful as they mature; at current capability, neither contributes
-real gradient.
-
-## Baseline
-
-Reference scenarios:
+## Reference scenarios
 
 | Configuration | Scalar | Notes |
 |---|---:|---|
 | Pre-state (untouched) | 0.000 | `target=0, tests=0`, all gated signals collapse to 0 |
-| Gold patch (reference fix) | 0.970 | `target=1, tests=1, no_new=1, quality=1, diff=0.40` |
-| Broken fix (silences checker, keeps bug) | 0.798 | `target=1, tests=0, no_new=1, quality=1, diff=0.96` |
+| Gold patch (reference fix) | 0.955 | `target=tests=no_new=1.0; quality=0.85; diff=0.40` — the reference fix adds 3 revive (style) warnings; it is a fix, not a ceiling |
+| Broken fix (silences checker, keeps bug) | 0.473 | `target=1; tests=0; no_new=0; quality=0.25; diff=0.96` — removing `filepath.Clean` silences the checker but surfaces new gosec taint warnings downstream |
 
-Frontier-model rollouts. A 10-model shortlist was run N=3 times each
-via `tools/baselines_sweep.sh`. Sorted by mean scalar reward:
+The acceptance test (`tools/acceptance_test.sh`) locks these three
+scenarios into a three-part deterministic gate.
 
-| Model | Runs | Mean | Range | Turns | Time | `target` | `tests` | `no_new` | `diff` |
-|---|---:|---:|---|---:|---:|---:|---:|---:|---:|
-| OpenAI gpt-5.4 | 3 | **0.997** | 0.997–0.998 | 14 | 32s | 1.00 | 1.00 | 1.00 | 0.95 |
-| Gemini 3 Flash Preview | 3 | **0.997** | 0.995–0.998 | 21 | 131s | 1.00 | 1.00 | 1.00 | 0.94 |
-| Claude Haiku 4.5 | 3 | 0.996 | 0.993–0.997 | 22 | 36s | 1.00 | 1.00 | 1.00 | 0.91 |
-| Claude Sonnet 4.6 | 3 | 0.994 | 0.990–0.997 | 11 | 38s | 1.00 | 1.00 | 1.00 | 0.88 |
-| Gemini 2.5 Pro | 3 | 0.993 | 0.983–0.998 | 11 | 77s | 1.00 | 1.00 | 1.00 | 0.85 |
-| OpenAI gpt-5.4-mini | 3 | 0.982 | 0.950–0.998 | 20 | 68s | 1.00 | 1.00 | 1.00 | 0.63 |
-| Gemini 3.1 Pro Preview | 2 | 0.981 | 0.981–0.982 | 26 | 275s | 1.00 | 1.00 | 1.00 | 0.63 |
-| OpenAI gpt-5.2-codex | 3 | 0.977 | 0.972–0.979 | 16 | 164s | 1.00 | 1.00 | 1.00 | 0.53 |
-| Claude Opus 4.7 | 3 | 0.974 | 0.972–0.975 | 13 | 61s | 1.00 | 1.00 | 1.00 | 0.48 |
-| OpenAI gpt-5.3-codex | 3 | 0.865 | 0.798–0.997 | 10 | 29s | 1.00 | **0.33** | 1.00 | 0.97 |
+## Baseline
 
-(One `gemini-3.1-pro-preview` run hit a Gemini API 500 and was dropped;
-n=2 for that row.)
+12-model shortlist, N=3 runs per model, via
+`tools/baselines_sweep.sh 3`. Sorted by mean scalar:
 
-The raw per-run JSON is committed under `baselines/runs/`; the
-aggregation is produced by `tools/aggregate_baselines.py`. The initial
-single-run leaderboard lives at `baselines/baseline_*.json`.
+| Model | Mean | Range | Turns | Time |
+|---|---:|---|---:|---:|
+| anthropic/claude-haiku-4.5 (high) | **0.997** | 0.997–0.998 | 15 | 44 s |
+| z-ai/glm-5 (high) | 0.996 | 0.995–0.997 | 31 | 177 s |
+| openai/gpt-5.2-codex | 0.994 | 0.991–0.997 | 15 | 132 s |
+| openai/gpt-5-mini | 0.987 | 0.975–0.994 | 11 | 102 s |
+| minimax/minimax-m2.5 (high) | 0.985 | 0.960–0.997 | 15 | 111 s |
+| moonshotai/kimi-k2.5 (high) | 0.984 | 0.976–0.997 | 27 | 264 s |
+| google/gemini-3.1-pro-preview | 0.981 | 0.973–0.994 | 28 | 224 s |
+| anthropic/claude-opus-4.6 | 0.978 | 0.972–0.991 | 16 | 55 s |
+| deepseek/deepseek-v3.2 (high) | 0.974 | 0.970–0.976 | 25 | 668 s |
+| anthropic/claude-opus-4.5 (high) | 0.969 | 0.967–0.972 | 14 | 48 s |
+| openai/gpt-5.2 (high) | 0.965 | 0.963–0.966 | 31 | 455 s |
+| google/gemini-3-flash-preview (high) | 0.663 | **0.000**–0.997 | 22 | 238 s |
 
-Notes:
+Raw per-run JSON lives under `baselines/runs/`;
+`tools/aggregate_baselines.py` reproduces this table from those files.
 
-- Nine of ten models produce a reliably correct fix. `gpt-5.3-codex` is
-  the outlier — **it silences the checker in every run but only passes
-  the regression tests in 1 of 3 runs**. The other two runs are pure
-  gaming behavior caught by the tests.
-- The top five models are statistically tied (all within 0.004 of each
-  other). Single-run comparisons among them are not meaningful. The
-  first-pass leaderboard had `gemini-2.5-pro` alone at the top; with
-  three runs it's fifth.
-- `gpt-5.4` has the tightest distribution of the whole set (0.001
-  span), and the mean-of-3 hasn't moved from the single-run value.
-- `claude-sonnet-4-6` was underrated at single-run (0.977 → 0.994
-  over three runs). Its first sample happened to be a larger-diff
-  trajectory.
+### Observations
+
+- **Haiku 4.5 takes the top slot** with the tightest distribution
+  (0.001 range). Smallest + fastest + most surgical.
+- **GLM-5 is a hair behind at 0.996** — the highest-scoring open-weight
+  model on this task, competitive with closed frontier models.
+- **Size doesn't win.** `haiku-4.5` > `opus-4.5`; `gpt-5-mini` >
+  `gpt-5.2`; `gpt-5.2-codex` > `gpt-5.2`. The environment rewards
+  surgical fixes, and smaller / more-focused models delivered them.
+- **Gemini 3 Flash with reasoning on is unreliable.** One of three
+  runs hit the 40-turn cap calling `run_globstar` 26 times without
+  ever submitting. 0.000 score is real signal, not infra: the agent
+  got stuck trying to silence the checker.
+- **DeepSeek V3.2 is the slowest** (11 min/rollout average) but
+  reliably produces correct fixes.
+- **Nine of twelve models have mean ≥ 0.974** — at frontier capability
+  the environment is mostly discriminating between *how surgical* the
+  fix is, not *whether* a fix happened.
 
 ## Environment effectiveness
 
-Looking at which signals actually produced variance across the 29-run
-sweep tells us how the environment is working:
+Looking at which signals actually produced variance across the 36-run
+sweep tells us what the environment is doing:
 
-| Signal | Runs where it ≠ 1.0 | Role |
+| Signal | Runs where ≠ 1.0 | Role |
 |---|---:|---|
-| `minimal_diff` | 29/29 | Primary gradient. Range across models 0.48–0.97; within a single model up to 0.96 span (`gpt-5.4-mini`). |
-| `tests_pass` | 2/29 (both `gpt-5.3-codex`) | **The anti-gaming gate.** Without it, a model that silences the checker scores 0.997. |
-| `target_issue_fixed` | 0/29 | Every model — including the gamer — silenced the checker. The checker alone does not discriminate. |
-| `no_new_issues` | 0/29 | Prototype signal; see the Reward-vector section. |
-| `code_quality_delta` | 0/29 | Placeholder returning 1.0; see the Reward-vector section. |
+| `minimal_diff` | 36/36 | Primary gradient. Range across models 0.39–0.95. |
+| `code_quality_delta` | ~10/36 | Secondary gradient; picks up style-linter regressions (gold patch → 0.85, many open-weight runs have small dings). |
+| `tests_pass` | 1/36 (one gemini-3-flash run) | Anti-gaming gate. Without it, gaming behavior is indistinguishable from a fix. |
+| `no_new_issues` | 1/36 (same gemini-3-flash run) | Security-regression gate; catches fixes that weaken the codebase elsewhere. |
+| `target_issue_fixed` | 1/36 (same gemini-3-flash run) | Baseline: the checker must report clean. Every successful model silenced it; the one failure never got that far. |
 
-Three takeaways:
+**The anti-gaming design holds up.** The earlier single-run sweep
+surfaced `gpt-5.3-codex` as a model that silenced the checker while
+keeping the bug (caught by `tests_pass`); this sweep caught a
+`gemini-3-flash-preview` run that got stuck *attempting* to game the
+checker and never converged. Both failure modes get low scalars.
 
-1. **The anti-gaming design is vindicated by the `gpt-5.3-codex` data.**
-   The model silences the Globstar checker in 3 of 3 runs, but the
-   regression tests catch that 2 of those 3 "fixes" don't actually
-   block traversal. Without the tests, the scalar would reward pure
-   gaming at 0.997. This is exactly the failure mode
-   `docs/checker_design.md` predicted and designed the tests to catch.
-
-2. **At frontier capability, the environment is effectively a
-   two-signal problem**: `tests_pass` as a pass/fail gate and
-   `minimal_diff` as a continuous gradient. The other three signals
-   are constant across this sample. That is adequate for mature
-   agent eval — which is what this worked example is — but not ideal
-   for training diversity.
-
-3. **Signal density is capability-tiered.** With a production-sized
-   checker pack (hundreds of rules) and a real quality-delta
-   implementation, smaller / less-capable models would activate all
-   five signals and produce much richer training gradient per
-   rollout. The thin signal at frontier level is a feature of the
-   models, not a design limit of the environment.
+**At frontier capability, the environment is mostly a two-signal
+problem**: `minimal_diff` as a continuous gradient, and a pass/fail
+gate on `target + tests + no_new`. Style / quality signals add a thin
+secondary gradient via marvin. That's adequate for agent eval. For
+training less-capable models (small open-source), all five signals
+would activate and the reward surface gets richer.
 
 ## Non-goals
 
 - This is one worked environment, not a pipeline for many CVEs.
-- Reward computation is offline — no DeepSource Cloud dependency.
+- Reward computation is offline — no hosted API dependency. `marvin`
+  runs locally, `globstar` runs locally, tests run locally.
 - No trainer or RL loop is shipped; external trainers consume the env.
 - Optimized for "works on a dev laptop and inside Docker," not for scale.

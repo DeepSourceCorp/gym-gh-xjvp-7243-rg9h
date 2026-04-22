@@ -1,57 +1,70 @@
 #!/usr/bin/env bash
-# Run the 10-model baseline shortlist N times each, in parallel waves.
-# Writes results to baselines/runs/baseline_<model>_run<i>.json.
+# Run a list of OpenRouter models N times each, in parallel waves.
 #
-# Usage:  tools/baselines_sweep.sh [N]    (default N=3)
+# Usage:
+#   tools/baselines_sweep.sh [N] [models_file]
+#
+# N defaults to 3. models_file defaults to tools/baseline_models.txt.
+# The file is one OpenRouter model ID per line (e.g. "anthropic/claude-haiku-4.5").
+# Lines beginning with '#' and blank lines are ignored.
+#
+# Results land in baselines/runs/baseline_<safe-model-id>_run<i>.json
+# plus a log file at baseline_<safe-model-id>_run<i>.log.
 
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RUNS="${1:-3}"
+MODELS_FILE="${2:-$ROOT/tools/baseline_models.txt}"
 OUT_DIR="$ROOT/baselines/runs"
 mkdir -p "$OUT_DIR"
 
-# model_id|agent
-MODELS=(
-    "claude-opus-4-7|claude"
-    "claude-sonnet-4-6|claude"
-    "claude-haiku-4-5-20251001|claude"
-    "gpt-5.4|openai"
-    "gpt-5.4-mini|openai"
-    "gpt-5.2-codex|openai"
-    "gpt-5.3-codex|openai"
-    "gemini-2.5-pro|gemini"
-    "gemini-3.1-pro-preview|gemini"
-    "gemini-3-flash-preview|gemini"
-)
+if [[ ! -f "$MODELS_FILE" ]]; then
+    echo "models file not found: $MODELS_FILE" >&2
+    exit 2
+fi
+
+mapfile -t ENTRIES < <(grep -Ev '^\s*(#|$)' "$MODELS_FILE")
+echo "==> baselines_sweep: runs=$RUNS  models=${#ENTRIES[@]}  from=$MODELS_FILE"
 
 run_one() {
     local model="$1"
-    local agent="$2"
+    local reasoning="$2"
     local idx="$3"
-    local safe="${model//\//_}"
-    local out="$OUT_DIR/baseline_${safe}_run${idx}.json"
-    local log="$OUT_DIR/baseline_${safe}_run${idx}.log"
-    python3 "$ROOT/tools/run_agent.py" --agent="$agent" --model="$model" --output="$out" \
-        > "$log" 2>&1
-    local rc=$?
-    if [[ $rc -eq 0 ]]; then
-        printf '  ok   %-34s run %d\n' "$model" "$idx"
-    else
-        printf '  FAIL %-34s run %d (exit %d, see %s)\n' "$model" "$idx" "$rc" "$log"
+    # Replace '/' with '_' so the model ID is filesystem-safe; append
+    # "+reasoning" to the suffix so a model with two reasoning settings
+    # doesn't overwrite itself.
+    local tag="${model//\//_}"
+    if [[ -n "$reasoning" ]]; then
+        tag="${tag}+${reasoning}"
     fi
-    return 0
+    local out="$OUT_DIR/baseline_${tag}_run${idx}.json"
+    local log="$OUT_DIR/baseline_${tag}_run${idx}.log"
+    python3 "$ROOT/tools/run_agent.py" \
+        --model="$model" \
+        --reasoning="$reasoning" \
+        --output="$out" > "$log" 2>&1
+    local rc=$?
+    local label="$model"
+    [[ -n "$reasoning" ]] && label="$model (r=$reasoning)"
+    if [[ $rc -eq 0 ]]; then
+        printf '  ok   %-55s run %d\n' "$label" "$idx"
+    else
+        printf '  FAIL %-55s run %d (exit %d, see %s)\n' "$label" "$idx" "$rc" "$log"
+    fi
 }
 
 for i in $(seq 1 "$RUNS"); do
     echo "==> wave $i / $RUNS"
     pids=()
-    for entry in "${MODELS[@]}"; do
-        IFS='|' read -r model agent <<< "$entry"
-        run_one "$model" "$agent" "$i" &
+    for entry in "${ENTRIES[@]}"; do
+        # entry format: MODEL_ID[|REASONING]
+        IFS='|' read -r model reasoning <<< "$entry"
+        model="${model// /}"
+        reasoning="${reasoning// /}"
+        run_one "$model" "$reasoning" "$i" &
         pids+=($!)
     done
-    # Wait for every rollout in this wave before moving on.
     for pid in "${pids[@]}"; do
         wait "$pid"
     done

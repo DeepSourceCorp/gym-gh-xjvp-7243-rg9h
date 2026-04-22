@@ -12,6 +12,15 @@ __pycache__/
 /tmp/
 /dist/
 
+# Sentinel per-machine cache (repo ID, HEAD sha, baseline issue counts)
+env_gh-xjvp-7243-rg9h/.sentinel_cache.json
+
+# Marvin baseline cache (pre_state issue count — regenerated on demand)
+env_gh-xjvp-7243-rg9h/.marvin_baseline.json
+
+# Local analyzer binary (too big / arch-specific; fetched out-of-band)
+/bin/
+
 # Editor
 .vscode/
 .idea/
