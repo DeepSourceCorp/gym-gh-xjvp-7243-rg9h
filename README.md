@@ -59,22 +59,27 @@ uses — agent harness as a first-class column alongside the model.
 ## Quickstart
 
 ```bash
-# 1. Verify the task locally with the oracle (applies gold patch).
+# 1. Build the marvin + staticcheck binaries that ship inside the image.
+#    Requires marvin-go source at ../marvin-go (sibling checkout) and
+#    GOPRIVATE auth for the github.com/DeepSourceCorp private modules.
+./tools/build-marvin.sh
+
+# 2. Verify the task locally with the oracle (applies gold patch).
 harbor run --path gh-xjvp-7243-rg9h --agent oracle --yes
 
-# 2. Run the full (agent, model) sweep.
+# 3. Run the full (agent, model) sweep.
 export ANTHROPIC_API_KEY=... OPENAI_API_KEY=... GEMINI_API_KEY=...
 harbor run -c tools/sweep.yaml --yes
 
-# 3. Aggregate per-trial JSONs into a leaderboard.
+# 4. Aggregate per-trial JSONs into a leaderboard.
 python3 tools/aggregate.py
 
-# 4. Auto-pick 5 showcase trajectories for the marketing site.
+# 5. Auto-pick 5 showcase trajectories for the marketing site.
 python3 tools/curate.py
 ```
 
-After step 1, `baselines/<run-id>/<trial>/verifier/reward.json` holds
-the per-signal vector for each trial. After step 3,
+After step 2, `baselines/<run-id>/<trial>/verifier/reward.json` holds
+the per-signal vector for each trial. After step 4,
 `baselines/leaderboard.json` is the canonical (agent, model) table.
 
 ## Vulnerability summary
@@ -118,22 +123,28 @@ with new weights updates the leaderboard without re-running rollouts.
 | Configuration | Scalar | Notes |
 |---|---:|---|
 | Pre-state (untouched, `--agent nop`) | 0.000 | All correctness gates 0; the gated signals collapse to 0 |
-| Gold patch (`--agent oracle`) | 0.910 | `target=tests=no_new=quality=1.0; diff=0.40` — reference fix scores high but isn't the ceiling; surgical agent fixes score above this on `minimal_diff`. |
+| Gold patch (`--agent oracle`) | 0.880 | `target=tests=no_new=1.0; quality=0.85; diff=0.40` — reference fix adds 3 revive style warnings, so quality drops below 1.0. Not the ceiling: surgical agent fixes score above this on `minimal_diff`. |
 
 `oracle` and `nop` are the two cheapest health checks for the task —
 re-run either if you change the verifier or the Dockerfile.
 
-## marvin-standalone (optional)
+## marvin-standalone
 
-The `no_new_issues` and `code_quality_delta` signals depend on the
-DeepSource [marvin-standalone](https://www.deepsource.com) Go analyzer.
-The binary is platform-specific and not bundled in the image; without
-it the verifier emits a warning and both signals fall back to `1.0`
-(self-consistent across runs that omit marvin, but not directly
-comparable to the published leaderboard).
+The `no_new_issues` and `code_quality_delta` signals call the
+DeepSource [marvin-standalone](https://www.deepsource.com) Go
+analyzer, which is **bundled into the image** during the build.
+`tools/build-marvin.sh` cross-compiles a linux/arm64 marvin and
+matching staticcheck from the `../marvin-go` source tree, stages
+them under `gh-xjvp-7243-rg9h/environment/bin/`, and the Dockerfile
+COPYs them in. The marvin pre-state baseline is recomputed inside
+the image at build time, so `no_new_issues` and `code_quality_delta`
+are real signals, not 1.0 placeholders.
 
-To enable: pass `--ve MARVIN_BIN=/path/to/linux-marvin-standalone` at
-run time, or declare it under `[verifier.env]` in `task.toml`.
+If the marvin source is unavailable, the verifier degrades
+gracefully: warning + fall back to 1.0 for both. That mode is self-
+consistent across runs but **not** directly comparable to the
+published leaderboard — the rest of the (agent, model) cells will
+share that fallback, but the absolute scalar shifts.
 
 ## Leaderboard
 

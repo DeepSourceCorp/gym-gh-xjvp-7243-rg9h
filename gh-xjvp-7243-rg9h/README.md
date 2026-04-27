@@ -16,16 +16,12 @@ sweep configuration and leaderboard convention see the
 ## Run it
 
 ```bash
-# Sanity check — Oracle applies the upstream v2.0.1 fix; expect ~0.91.
+# Sanity check — Oracle applies the upstream v2.0.1 fix; expect 0.880.
 harbor run --path gh-xjvp-7243-rg9h --agent oracle --yes
 
 # Single (agent, model) cell — useful for iterating without the full sweep.
 harbor run --path gh-xjvp-7243-rg9h \
     --agent claude-code --model anthropic/claude-opus-4-6 --yes
-
-# Enable marvin-dependent signals.
-harbor run --path gh-xjvp-7243-rg9h --agent oracle --yes \
-    --ve MARVIN_BIN=/path/to/linux/marvin-standalone
 
 # Full sweep (6 cells × 3 attempts).
 harbor run -c ../tools/sweep.yaml --yes
@@ -86,11 +82,18 @@ To override the weights for a single run, drop a
 
 The `no_new_issues` and `code_quality_delta` signals call the
 DeepSource [marvin-standalone](https://www.deepsource.com) Go
-analyzer at verify time. The binary is platform-specific and not
-bundled in the image. When `MARVIN_BIN` is unset the verifier emits
-a one-time warning and both signals fall back to `1.0` — self-
-consistent, but rollouts run that way are not directly comparable
-to the published leaderboard.
+analyzer at verify time. The binary is **bundled into the image at
+build time** — `tools/build-marvin.sh` cross-compiles a linux/arm64
+build from the marvin-go source tree (sibling checkout at
+`../marvin-go` by default) plus a matching staticcheck binary, and
+stages them under `environment/bin/` for the Dockerfile to COPY.
 
-To enable: pass `--ve MARVIN_BIN=/path/to/linux-marvin-standalone`
-at run time, or hard-code it in `task.toml` under `[verifier.env]`.
+The marvin pre-state baseline (`/opt/marvin_baseline.json`) is
+recomputed inside the image during the build, against the same
+binary the verifier will use at run time. So `no_new_issues` and
+`code_quality_delta` are always real signals — never the 1.0 fallback.
+
+If the marvin source isn't available, the verifier degrades
+gracefully: it emits a one-time warning and defaults both signals
+to 1.0. That mode is self-consistent across runs but **not**
+comparable to results computed with marvin enabled.
