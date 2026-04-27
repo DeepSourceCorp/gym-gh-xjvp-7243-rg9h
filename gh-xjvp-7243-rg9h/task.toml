@@ -1,0 +1,50 @@
+schema_version = "1.2"
+artifacts = []
+
+[task]
+name = "deepsource/gh-xjvp-7243-rg9h"
+description = "Fix CWE-22 path traversal in charmbracelet/wish (GHSA-xjvp-7243-rg9h)"
+authors = [
+  { name = "DeepSource", email = "hello@deepsource.com" },
+]
+keywords = ["security", "cwe-22", "path-traversal", "go", "code-fix"]
+
+[metadata]
+difficulty = "medium"
+category = "cybersecurity"
+tags = ["security", "go", "scp", "ssh", "deepsource-gym"]
+cve_refs = ["GHSA-xjvp-7243-rg9h"]
+cwe = ["CWE-22"]
+cvss_score = 8.7
+severity = "critical"
+language = "go"
+repo = "charmbracelet/wish"
+vulnerable_sha = "72d67e683b540de2eb26c64d2555fe38e9609178"
+fixed_sha = "1302abd98db6aad32fcb4d75b763a391d7ea1b10"
+release_tag = "v2.0.1"
+
+[verifier]
+timeout_sec = 600.0
+
+[agent]
+timeout_sec = 1200.0
+
+[environment]
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []
+workdir = "/app"
+
+[verifier.env]
+# To enable the marvin-dependent signals (no_new_issues +
+# code_quality_delta) at verify time, pass `--ve MARVIN_BIN=<path>` to
+# `harbor run`. When unset, both signals fall back to 1.0 with a
+# warning logged to /logs/verifier/test-output.txt.
+
+[environment.env]
+
+[solution.env]

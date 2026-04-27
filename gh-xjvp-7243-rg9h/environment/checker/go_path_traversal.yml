@@ -1,0 +1,85 @@
+language: go
+name: go_path_traversal_join_without_containment_check
+message: "CWE-22 path traversal: filepath.Join combines a user-controlled path with a trusted root without verifying the result stays within the root. Add a post-join containment check using strings.HasPrefix(joined, root + string(filepath.Separator)) or filepath.Rel."
+category: security
+severity: critical
+pattern: >
+  [
+    (
+      (method_declaration
+        body: (block) @body
+      ) @go_path_traversal_join_without_containment_check
+      (#match? @body "filepath\\.Join|path\\.Join")
+      (#match? @body "filepath\\.Clean|path\\.Clean")
+      (#not-match? @body "Separator")
+      (#not-match? @body "filepath\\.Rel\\b")
+      (#not-match? @body "securejoin")
+      (#not-match? @body "SecureJoin")
+      (#not-match? @body "path traversal detected")
+      (#not-match? @body "outside root")
+      (#not-match? @body "EvalSymlinks")
+    )
+    (
+      (function_declaration
+        body: (block) @body
+      ) @go_path_traversal_join_without_containment_check
+      (#match? @body "filepath\\.Join|path\\.Join")
+      (#match? @body "filepath\\.Clean|path\\.Clean")
+      (#not-match? @body "Separator")
+      (#not-match? @body "filepath\\.Rel\\b")
+      (#not-match? @body "securejoin")
+      (#not-match? @body "SecureJoin")
+      (#not-match? @body "path traversal detected")
+      (#not-match? @body "outside root")
+      (#not-match? @body "EvalSymlinks")
+    )
+  ]
+exclude:
+  - "test/**"
+  - "*_test.go"
+  - "tests/**"
+  - "__tests__/**"
+description: |
+  This checker detects the CWE-22 path traversal pattern in which a function
+  that takes an untrusted path cleans it and joins it with a trusted root
+  but never verifies that the joined result is actually contained within
+  the root. A path like `../../etc/passwd` survives `filepath.Clean` and,
+  after `filepath.Join` with a root, resolves to a location outside the
+  root.
+
+  Why this is unsafe
+  ------------------
+  `filepath.Clean` is not a validator. It simplifies a path syntactically
+  but does not reject traversal sequences in the absence of an absolute
+  reference point. Joining the cleaned path with a trusted root and
+  letting `Clean` resolve the `..` segments is precisely what lets an
+  attacker escape the root.
+
+  Safe patterns
+  -------------
+  - `strings.HasPrefix(joined, root + string(filepath.Separator))` after
+    the join (and an equality check against `root` itself).
+  - `rel, err := filepath.Rel(root, joined)`; then verify `rel` does not
+    start with `..` and `err == nil`.
+  - Use a library that encapsulates this check (e.g.
+    `github.com/cyphar/filepath-securejoin`).
+
+  The checker fires when a function performs the Clean + Join pair but
+  none of these containment markers are present in the body.
+
+  Example (unsafe):
+      func (h *Handler) prefixed(p string) string {
+          p = filepath.Clean(p)
+          if strings.HasPrefix(p, h.root) { return p }
+          return filepath.Join(h.root, p) // escape possible
+      }
+
+  Example (safe):
+      func (h *Handler) prefixed(p string) (string, error) {
+          clean := filepath.Clean("/" + p)
+          joined := filepath.Join(h.root, clean)
+          if joined != h.root && !strings.HasPrefix(joined, h.root+string(filepath.Separator)) {
+              return "", fmt.Errorf("path traversal: %q escapes root", p)
+          }
+          return joined, nil
+      }
