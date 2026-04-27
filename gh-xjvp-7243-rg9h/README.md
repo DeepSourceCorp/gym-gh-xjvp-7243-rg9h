@@ -1,57 +1,62 @@
 # deepsource/gh-xjvp-7243-rg9h — Harbor task
 
-A [Harbor](https://www.harborframework.com) port of the
-`deepsource-gym` CWE-22 path-traversal task.
-
 The agent is dropped into the `charmbracelet/wish` repo at the
 vulnerable commit and asked to fix the SCP path-traversal bug
 ([GHSA-xjvp-7243-rg9h](https://github.com/charmbracelet/wish/security/advisories/GHSA-xjvp-7243-rg9h),
 CVSS 8.7). The verifier scores the result against five signals
 (target-issue-fixed / no-new-issues / tests-pass / code-quality-delta /
 minimal-diff) and writes a multi-signal `reward.json` that Harbor
-picks up natively.
+consumes natively — every signal lands in
+`verifier_result.rewards` in the trial-level `result.json`.
+
+This task is one cell in a (agent, model)-pair benchmark; for the full
+sweep configuration and leaderboard convention see the
+[root README](../README.md).
 
 ## Run it
 
 ```bash
-# Default — uses the Oracle agent (applies the upstream v2.0.1 fix).
-# Sanity-tests the verifier against a known-good fix.
+# Sanity check — Oracle applies the upstream v2.0.1 fix; expect ~0.91.
 harbor run --path gh-xjvp-7243-rg9h --agent oracle --yes
 
-# Run a frontier model.
+# Single (agent, model) cell — useful for iterating without the full sweep.
 harbor run --path gh-xjvp-7243-rg9h \
-    --agent claude-code --model anthropic/claude-opus-4-1 --yes
+    --agent claude-code --model anthropic/claude-opus-4-6 --yes
 
-# Enable the marvin-dependent signals (requires a Linux marvin-standalone
-# binary mounted into the verifier sandbox).
+# Enable marvin-dependent signals.
 harbor run --path gh-xjvp-7243-rg9h --agent oracle --yes \
-    --ve MARVIN_BIN=/path/to/marvin-standalone
+    --ve MARVIN_BIN=/path/to/linux/marvin-standalone
+
+# Full sweep (6 cells × 3 attempts).
+harbor run -c ../tools/sweep.yaml --yes
 ```
 
-Results land under `jobs/<timestamp>/...`. The reward vector is at
-`<trial_dir>/verifier/reward.json` and the scalar is at
-`<trial_dir>/verifier/reward.txt`.
+Results land under `<jobs-dir>/<run-id>/<trial>/`. Per-trial:
+- `result.json` — config + agent metadata + `verifier_result.rewards`
+  (the full multi-signal vector, not just the scalar)
+- `verifier/reward.json` — same vector, written by `verify.py`
+- `agent/` — agent-specific trajectory (claude-code session JSONL,
+  codex logs, etc.)
 
 ## Layout
 
 ```
 gh-xjvp-7243-rg9h/
-├── instruction.md            # task brief seen by the agent
+├── instruction.md            # brief seen by the agent
 ├── task.toml                 # Harbor schema_version 1.2
-├── README.md                 # this file
 ├── environment/
-│   ├── Dockerfile            # golang:1.25 + Globstar v0.7.2 from source
+│   ├── Dockerfile            # golang:1.25 + Globstar v0.7.2 (from source)
 │   ├── pre_state/            # vulnerable wish repo @ 72d67e6
-│   ├── checker/              # CWE-22 Globstar checker (also at /opt/checker
-│   │                         # in the running container, so the agent can
-│   │                         # invoke it themselves)
-│   └── marvin_baseline.json  # cached marvin pre-state breakdown
+│   ├── checker/              # CWE-22 Globstar checker; also mounted
+│   │                         # at /opt/checker so the agent can run
+│   │                         # the checker itself if it wants
+│   └── marvin_baseline.json  # cached pre-state issue breakdown
 ├── tests/
 │   ├── test.sh               # verifier entrypoint
 │   ├── verify.py             # multi-signal reward, writes reward.json
 │   ├── globstar/             # checker uploaded with the verifier
-│   └── regression_tests/     # 4 SCP-protocol tests, injected into
-│                             # /app/scp/tests/ at verify time
+│   └── regression_tests/     # 4 SCP-protocol traversal tests,
+│                             # injected into /app/scp/tests/ at verify
 └── solution/
     ├── solve.sh              # oracle: applies the gold patch
     └── gold_patch.diff       # upstream v2.0.1 reference fix
@@ -59,37 +64,33 @@ gh-xjvp-7243-rg9h/
 
 ## Reward vector
 
-| Signal | Range | Source | Weight |
-|---|---|---|---|
+| Signal | Range | Source | Default weight |
+|---|---|---|---:|
 | `target_issue_fixed` | {0, 1} | Globstar CWE-22 checker | 0.30 |
-| `no_new_issues`      | {0, 1} | marvin (gosec/govet/staticcheck) | 0.20 |
+| `no_new_issues`      | {0, 1} | marvin (gosec / govet / staticcheck) | 0.20 |
 | `tests_pass`         | [0, 1] | `go test ./scp/tests/...` | 0.15 |
 | `code_quality_delta` | [0, 1] | marvin (all linters) | 0.20 |
-| `minimal_diff`       | [0, 1] | `1 - min(1, lines/150)` | 0.15 |
+| `minimal_diff`       | [0, 1] | `1 − min(1, lines/150)` | 0.15 |
 
-The "didn't break anything" signals (`no_new_issues`,
+The three "didn't break anything" signals (`no_new_issues`,
 `code_quality_delta`, `minimal_diff`) are gated on
-`max(target_issue_fixed, tests_pass)` so an unedited repo scores 0.
+`max(target_issue_fixed, tests_pass)` so an untouched repo scores 0
+and a checker-silencer that fails the live tests can't game its way
+above zero.
 
-Weights are applied directly inside `tests/verify.py`. To override,
-drop a `tests/weights.json` next to `verify.py` mapping any subset of
-the five signal names to floats.
+To override the weights for a single run, drop a
+`tests/weights.json` mapping any subset of signal names to floats.
+`verify.py` merges them onto the defaults at run time.
 
 ## marvin-standalone
 
-The `no_new_issues` and `code_quality_delta` signals depend on the
+The `no_new_issues` and `code_quality_delta` signals call the
 DeepSource [marvin-standalone](https://www.deepsource.com) Go
-analyzer. The binary is platform-specific and not bundled in the
-image. When `MARVIN_BIN` is unset the verifier emits a warning and
-both signals fall back to `1.0` — runs without marvin are
-self-consistent but **not** comparable to the published leaderboard
-on the [main branch](../README.md).
+analyzer at verify time. The binary is platform-specific and not
+bundled in the image. When `MARVIN_BIN` is unset the verifier emits
+a one-time warning and both signals fall back to `1.0` — self-
+consistent, but rollouts run that way are not directly comparable
+to the published leaderboard.
 
-## Relationship to the original env
-
-The pre-Harbor environment under `env_gh-xjvp-7243-rg9h/` (still in
-the repo) is the source of truth for the task content — this
-directory is a translation layer. The 36-rollout baseline in
-`baselines/` was produced against the original layout via
-`tools/run_agent.py`; rerunning under Harbor will produce a parallel
-leaderboard that the dashboard can render side-by-side.
+To enable: pass `--ve MARVIN_BIN=/path/to/linux-marvin-standalone`
+at run time, or hard-code it in `task.toml` under `[verifier.env]`.
