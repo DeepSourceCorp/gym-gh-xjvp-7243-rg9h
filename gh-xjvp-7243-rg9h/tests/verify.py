@@ -3,9 +3,16 @@
 Multi-signal verifier for the GHSA-xjvp-7243-rg9h Harbor task.
 
 Computes five signals against the agent's edits at /app and writes
-the result as /logs/verifier/reward.json (Harbor's native multi-
-signal reward format) plus /logs/verifier/reward.txt (the scalar,
-for back-compat).
+the result as /logs/verifier/reward.json — Harbor's native multi-
+signal reward format. The "reward" key inside that dict is the
+weighted scalar harbor displays in the leaderboard ("Reward" column);
+the other keys are the per-signal values that downstream aggregators
+read for the per-signal leaderboard breakdown.
+
+We deliberately do NOT write reward.txt: harbor's verifier (see
+harbor/verifier/verifier.py::verify) reads reward.txt FIRST and
+ignores reward.json when both exist, which would clip the
+multi-signal vector down to a single scalar in result.json.
 
 Pre-state is at /opt/pre_state (a pristine copy of the vulnerable
 repo, checked into the image at build time).
@@ -43,7 +50,6 @@ CHECKER     = Path("/tests/globstar/go_path_traversal.yml")
 REGRESSION  = Path("/tests/regression_tests")
 BASELINE    = Path("/opt/marvin_baseline.json")
 REWARD_JSON = Path("/logs/verifier/reward.json")
-REWARD_TEXT = Path("/logs/verifier/reward.txt")
 
 GLOBSTAR_BIN = os.environ.get("GLOBSTAR_BIN", "globstar")
 MARVIN_BIN   = os.environ.get("MARVIN_BIN", "")
@@ -311,7 +317,6 @@ def main() -> int:
 
     out = {"reward": round(scalar, 4), **signals}
     REWARD_JSON.write_text(json.dumps(out, indent=2) + "\n")
-    REWARD_TEXT.write_text(f"{scalar:.4f}\n")
     print(json.dumps({"weights": weights, "result": out}, indent=2))
     return 0
 
