@@ -1,0 +1,110 @@
+{
+    "id": "7a6860a7-ec6f-49db-81ba-215e2a63ff76",
+    "task_name": "deepsource/gh-xjvp-7243-rg9h",
+    "trial_name": "gh-xjvp-7243-rg9h__P3LGpuX",
+    "trial_uri": "file:///Users/sanket/Code/deepsource/gym-prototype/baselines/2026-04-27__16-26-28/gh-xjvp-7243-rg9h__P3LGpuX",
+    "task_id": {
+        "path": "gh-xjvp-7243-rg9h"
+    },
+    "source": "gym-prototype",
+    "task_checksum": "fa37ce3a013aa6926f6af277ee87a23845e6d29e2a07de3a263b63740c1d1ad8",
+    "config": {
+        "task": {
+            "path": "gh-xjvp-7243-rg9h",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": "gym-prototype"
+        },
+        "trial_name": "gh-xjvp-7243-rg9h__P3LGpuX",
+        "trials_dir": "baselines/2026-04-27__16-26-28",
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "claude-code",
+            "import_path": null,
+            "model_name": "anthropic/claude-opus-4-6",
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "kwargs": {},
+            "env": {}
+        },
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "suppress_override_warnings": false,
+            "mounts_json": null,
+            "env": {
+                "ANTHROPIC_API_KEY": "${ANTHROPIC_API_KEY}"
+            },
+            "kwargs": {}
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "env": {},
+            "disable": false
+        },
+        "artifacts": [],
+        "job_id": "b877d95a-4d63-452d-ab64-71491b16959c"
+    },
+    "agent_info": {
+        "name": "claude-code",
+        "version": "2.1.119",
+        "model_info": {
+            "name": "claude-opus-4-6",
+            "provider": "anthropic"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 139748,
+        "n_cache_tokens": 131577,
+        "n_output_tokens": 1091,
+        "cost_usd": 0.14259224999999998,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.994,
+            "target_issue_fixed": 1.0,
+            "no_new_issues": 1.0,
+            "tests_pass": 1.0,
+            "code_quality_delta": 1.0,
+            "minimal_diff": 0.96
+        }
+    },
+    "exception_info": null,
+    "started_at": "2026-04-27T23:32:36.131911Z",
+    "finished_at": "2026-04-27T23:34:04.238397Z",
+    "environment_setup": {
+        "started_at": "2026-04-27T23:32:36.168791Z",
+        "finished_at": "2026-04-27T23:32:38.142349Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-04-27T23:32:38.142374Z",
+        "finished_at": "2026-04-27T23:33:17.311847Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-04-27T23:33:17.311933Z",
+        "finished_at": "2026-04-27T23:33:46.878287Z"
+    },
+    "verifier": {
+        "started_at": "2026-04-27T23:33:46.962874Z",
+        "finished_at": "2026-04-27T23:33:53.734410Z"
+    },
+    "step_results": null
+}

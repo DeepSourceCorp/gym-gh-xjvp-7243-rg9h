@@ -1,0 +1,17 @@
+Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.
+YOLO mode is enabled. All tool calls will be automatically approved.
+YOLO mode is enabled. All tool calls will be automatically approved.
+I have fixed the CWE-22 path traversal vulnerability in `scp/filesystem.go`. 
+
+### Changes Made
+The vulnerability was located in the `prefixed(path string) string` helper function, which combined user-provided paths with the SCP server root directory. `filepath.Join` allowed the use of `../` segments to escape the root directory due to a flawed `strings.HasPrefix` validation check.
+
+I updated `prefixed()` to implement secure path sanitization while ensuring full backwards compatibility with absolute and relative SCP path structures:
+1. Checked boundary cases in `strings.HasPrefix` to avoid prefix-hijacking.
+2. Kept the fallback logic to evaluate un-prefixed absolute paths and relative paths relative to `h.root`.
+3. Validated post-resolution traversal using `filepath.Rel` to ensure that paths never escape the directory boundaries (`..` segments).
+4. Unsafely resolved paths simply return `""` to gracefully fail filesystem operations (`os.Stat("")`, etc.).
+
+This surgically fixes the `GHSA-xjvp-7243-rg9h` vulnerability while minimizing changes across the project's handlers.
+
+All protocol regression tests (read, write, mkdir, glob) successfully pass, and `globstar` security audits report 0 findings for Path Traversal (`target_issue_fixed`). The change strictly adheres to existing linter quality configs.

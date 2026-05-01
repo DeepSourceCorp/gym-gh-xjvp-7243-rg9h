@@ -1,0 +1,17 @@
+{
+  "weights": {
+    "target_issue_fixed": 0.3,
+    "no_new_issues": 0.2,
+    "tests_pass": 0.15,
+    "code_quality_delta": 0.2,
+    "minimal_diff": 0.15
+  },
+  "result": {
+    "reward": 0.934,
+    "target_issue_fixed": 1.0,
+    "no_new_issues": 1.0,
+    "tests_pass": 1.0,
+    "code_quality_delta": 0.95,
+    "minimal_diff": 0.6266666666666667
+  }
+}

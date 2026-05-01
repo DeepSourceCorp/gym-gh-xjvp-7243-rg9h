@@ -1,0 +1,51 @@
+# Anthropic-only sub-sweep — same configurations our pre-Harbor
+# OpenRouter sweep ran, ported to harbor's claude-code agent harness.
+#
+# Used to validate the harbor port reproduces pre-Harbor results
+# within statistical noise. claude-code is a different agent harness
+# than our old fixed 6-tool OpenRouter loop, so per-signal numbers
+# may shift — that's the intended comparison.
+#
+# Pre-Harbor scalars (mean ± stdev across 3 runs):
+#   haiku-4.5 (high reasoning):  0.992  ±  0.001
+#   opus-4.5  (high reasoning):  0.914  ±  0.005
+#   opus-4.6  (no  reasoning):   0.938  ±  0.022
+#
+# Run:
+#   env -u CLAUDE_CODE_EFFORT_LEVEL harbor run -c tools/sweep-anthropic.yaml --yes
+#   python3 tools/aggregate.py --output baselines/leaderboard-anthropic.json
+
+jobs_dir: baselines
+n_attempts: 3
+timeout_multiplier: 1.0
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
+  quiet: false
+
+environment:
+  type: docker
+  force_build: false
+  delete: true
+  env:
+    - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+
+agents:
+  - name: claude-code
+    model_name: anthropic/claude-haiku-4-5
+    kwargs:
+      reasoning_effort: high
+  - name: claude-code
+    model_name: anthropic/claude-opus-4-5
+    kwargs:
+      reasoning_effort: high
+  - name: claude-code
+    model_name: anthropic/claude-opus-4-6
+    # No reasoning_effort override — matches the pre-Harbor opus-4.6
+    # configuration (which also ran without the OpenRouter
+    # reasoning="high" knob).
+
+datasets:
+  - path: .
+    task_names: ["gh-xjvp-7243-rg9h"]

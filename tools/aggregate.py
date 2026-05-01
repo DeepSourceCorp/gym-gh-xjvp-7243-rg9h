@@ -99,9 +99,9 @@ def _signal_stats(values: list[float]) -> dict[str, float]:
     }
 
 
-def _scalar_stats(values: list[float]) -> dict[str, float]:
+def _scalar_stats(values: list[float]) -> dict[str, float | None]:
     if not values:
-        return {"mean": 0.0, "min": 0.0, "max": 0.0, "stdev": 0.0}
+        return {"mean": None, "min": None, "max": None, "stdev": None}
     return {
         "mean":  round(statistics.mean(values), 4),
         "min":   round(min(values),  4),
@@ -137,7 +137,8 @@ def _aggregate(records: list[dict]) -> list[dict]:
             },
         })
 
-    rows.sort(key=lambda r: r["scalar"]["mean"], reverse=True)
+    # Cells with no successful trials sort to the bottom regardless of score.
+    rows.sort(key=lambda r: (r["scalar"]["mean"] is None, -(r["scalar"]["mean"] or 0)))
     for rank, row in enumerate(rows, start=1):
         row["rank"] = rank
     # Reorder so rank lands first.

@@ -1,0 +1,153 @@
+{
+  "meta": {
+    "generated_at": "2026-04-27T23:37:26Z",
+    "task": "deepsource/gh-xjvp-7243-rg9h",
+    "jobs_dir": "/Users/sanket/Code/deepsource/gym-prototype/baselines",
+    "n_trials": 9,
+    "n_cells": 3,
+    "signals": [
+      "target_issue_fixed",
+      "no_new_issues",
+      "tests_pass",
+      "code_quality_delta",
+      "minimal_diff"
+    ]
+  },
+  "leaderboard": [
+    {
+      "rank": 1,
+      "agent": "claude-code",
+      "model": "anthropic/claude-haiku-4-5",
+      "n_attempts": 3,
+      "n_ok": 3,
+      "exceptions": 0,
+      "scalar": {
+        "mean": 0.9903,
+        "min": 0.983,
+        "max": 0.994,
+        "stdev": 0.0052
+      },
+      "signals": {
+        "target_issue_fixed": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "no_new_issues": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "tests_pass": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "code_quality_delta": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "minimal_diff": {
+          "mean": 0.9356,
+          "min": 0.8867,
+          "max": 0.96
+        }
+      },
+      "elapsed_sec": {
+        "mean": 273.66
+      },
+      "provider": "anthropic"
+    },
+    {
+      "rank": 2,
+      "agent": "claude-code",
+      "model": "anthropic/claude-opus-4-6",
+      "n_attempts": 3,
+      "n_ok": 3,
+      "exceptions": 0,
+      "scalar": {
+        "mean": 0.9567,
+        "min": 0.938,
+        "max": 0.994,
+        "stdev": 0.0264
+      },
+      "signals": {
+        "target_issue_fixed": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "no_new_issues": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "tests_pass": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "code_quality_delta": {
+          "mean": 0.9667,
+          "min": 0.95,
+          "max": 1.0
+        },
+        "minimal_diff": {
+          "mean": 0.7556,
+          "min": 0.6533,
+          "max": 0.96
+        }
+      },
+      "elapsed_sec": {
+        "mean": 203.18
+      },
+      "provider": "anthropic"
+    },
+    {
+      "rank": 3,
+      "agent": "claude-code",
+      "model": "anthropic/claude-opus-4-5",
+      "n_attempts": 3,
+      "n_ok": 3,
+      "exceptions": 0,
+      "scalar": {
+        "mean": 0.9543,
+        "min": 0.934,
+        "max": 0.991,
+        "stdev": 0.026
+      },
+      "signals": {
+        "target_issue_fixed": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "no_new_issues": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "tests_pass": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "code_quality_delta": {
+          "mean": 0.9667,
+          "min": 0.95,
+          "max": 1.0
+        },
+        "minimal_diff": {
+          "mean": 0.74,
+          "min": 0.6267,
+          "max": 0.94
+        }
+      },
+      "elapsed_sec": {
+        "mean": 222.65
+      },
+      "provider": "anthropic"
+    }
+  ]
+}
