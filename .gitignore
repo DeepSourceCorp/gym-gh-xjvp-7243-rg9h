@@ -33,3 +33,7 @@ env_gh-xjvp-7243-rg9h/.marvin_baseline.json
 # Local agent secrets (never commit)
 .env
 .env.local
+
+# marvin + staticcheck binaries baked into the harbor task image
+# (rebuild via tools/build-marvin.sh)
+/gh-xjvp-7243-rg9h/environment/bin/

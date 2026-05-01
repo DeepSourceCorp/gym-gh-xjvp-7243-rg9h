@@ -1,0 +1,7 @@
+WARNING: proceeding, even though we could not update PATH: Refusing to create helper binaries under temporary dir "/tmp" (codex_home: AbsolutePathBuf("/tmp/codex-home"))
+Reading additional input from stdin...
+{"type":"thread.started","thread_id":"019dd1b7-8729-7ad1-a469-e6aca4799726"}
+{"type":"turn.started"}
+{"type":"error","message":"{\n  \"type\": \"error\",\n  \"error\": {\n    \"type\": \"invalid_request_error\",\n    \"code\": \"unsupported_value\",\n    \"message\": \"Unsupported value: 'low' is not supported with the 'gpt-5.2-codex' model. Supported values are: 'medium'.\",\n    \"param\": \"text.verbosity\"\n  },\n  \"status\": 400\n}"}
+{"type":"turn.failed","error":{"message":"{\n  \"type\": \"error\",\n  \"error\": {\n    \"type\": \"invalid_request_error\",\n    \"code\": \"unsupported_value\",\n    \"message\": \"Unsupported value: 'low' is not supported with the 'gpt-5.2-codex' model. Supported values are: 'medium'.\",\n    \"param\": \"text.verbosity\"\n  },\n  \"status\": 400\n}"}}
+2026-04-28T01:32:45.307354Z ERROR codex_core::session: failed to record rollout items: thread 019dd1b7-8729-7ad1-a469-e6aca4799726 not found

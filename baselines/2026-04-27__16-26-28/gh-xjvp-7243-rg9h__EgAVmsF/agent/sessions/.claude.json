@@ -1,0 +1,12 @@
+{
+  "unpinOpus47LaunchEffort": true,
+  "firstStartTime": "2026-04-27T23:27:30.277Z",
+  "opusProMigrationComplete": true,
+  "sonnet1m45MigrationComplete": true,
+  "migrationVersion": 12,
+  "userID": "01c7907a78b3ef830412a11a37df108d2bcf7c1238d18db7d7aa6b49120ed2eb",
+  "metricsStatusCache": {
+    "enabled": false,
+    "timestamp": 1777332717065
+  }
+}

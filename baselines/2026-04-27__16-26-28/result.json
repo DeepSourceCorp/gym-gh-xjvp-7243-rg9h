@@ -1,0 +1,212 @@
+{
+    "id": "b877d95a-4d63-452d-ab64-71491b16959c",
+    "started_at": "2026-04-27T16:26:29.024541",
+    "finished_at": "2026-04-27T16:37:07.323520",
+    "n_total_trials": 9,
+    "stats": {
+        "n_trials": 9,
+        "n_errors": 0,
+        "evals": {
+            "claude-code__claude-haiku-4-5__gym-prototype": {
+                "n_trials": 3,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "code_quality_delta": 1.0,
+                        "minimal_diff": 0.9355555555555556,
+                        "no_new_issues": 1.0,
+                        "reward": 0.9903333333333334,
+                        "target_issue_fixed": 1.0,
+                        "tests_pass": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.983": [
+                            "gh-xjvp-7243-rg9h__EgAVmsF"
+                        ],
+                        "0.994": [
+                            "gh-xjvp-7243-rg9h__PBP2WPR",
+                            "gh-xjvp-7243-rg9h__casLJRK"
+                        ]
+                    },
+                    "target_issue_fixed": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__EgAVmsF",
+                            "gh-xjvp-7243-rg9h__PBP2WPR",
+                            "gh-xjvp-7243-rg9h__casLJRK"
+                        ]
+                    },
+                    "no_new_issues": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__EgAVmsF",
+                            "gh-xjvp-7243-rg9h__PBP2WPR",
+                            "gh-xjvp-7243-rg9h__casLJRK"
+                        ]
+                    },
+                    "tests_pass": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__EgAVmsF",
+                            "gh-xjvp-7243-rg9h__PBP2WPR",
+                            "gh-xjvp-7243-rg9h__casLJRK"
+                        ]
+                    },
+                    "code_quality_delta": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__EgAVmsF",
+                            "gh-xjvp-7243-rg9h__PBP2WPR",
+                            "gh-xjvp-7243-rg9h__casLJRK"
+                        ]
+                    },
+                    "minimal_diff": {
+                        "0.8866666666666667": [
+                            "gh-xjvp-7243-rg9h__EgAVmsF"
+                        ],
+                        "0.96": [
+                            "gh-xjvp-7243-rg9h__PBP2WPR",
+                            "gh-xjvp-7243-rg9h__casLJRK"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            },
+            "claude-code__claude-opus-4-5__gym-prototype": {
+                "n_trials": 3,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "code_quality_delta": 0.9666666666666667,
+                        "minimal_diff": 0.7399999999999999,
+                        "no_new_issues": 1.0,
+                        "reward": 0.9543333333333334,
+                        "target_issue_fixed": 1.0,
+                        "tests_pass": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.938": [
+                            "gh-xjvp-7243-rg9h__kDkDzFJ"
+                        ],
+                        "0.991": [
+                            "gh-xjvp-7243-rg9h__7tfwjxG"
+                        ],
+                        "0.934": [
+                            "gh-xjvp-7243-rg9h__Li7USCe"
+                        ]
+                    },
+                    "target_issue_fixed": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__kDkDzFJ",
+                            "gh-xjvp-7243-rg9h__7tfwjxG",
+                            "gh-xjvp-7243-rg9h__Li7USCe"
+                        ]
+                    },
+                    "no_new_issues": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__kDkDzFJ",
+                            "gh-xjvp-7243-rg9h__7tfwjxG",
+                            "gh-xjvp-7243-rg9h__Li7USCe"
+                        ]
+                    },
+                    "tests_pass": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__kDkDzFJ",
+                            "gh-xjvp-7243-rg9h__7tfwjxG",
+                            "gh-xjvp-7243-rg9h__Li7USCe"
+                        ]
+                    },
+                    "code_quality_delta": {
+                        "0.95": [
+                            "gh-xjvp-7243-rg9h__kDkDzFJ",
+                            "gh-xjvp-7243-rg9h__Li7USCe"
+                        ],
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__7tfwjxG"
+                        ]
+                    },
+                    "minimal_diff": {
+                        "0.6533333333333333": [
+                            "gh-xjvp-7243-rg9h__kDkDzFJ"
+                        ],
+                        "0.94": [
+                            "gh-xjvp-7243-rg9h__7tfwjxG"
+                        ],
+                        "0.6266666666666667": [
+                            "gh-xjvp-7243-rg9h__Li7USCe"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            },
+            "claude-code__claude-opus-4-6__gym-prototype": {
+                "n_trials": 3,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "code_quality_delta": 0.9666666666666667,
+                        "minimal_diff": 0.7555555555555555,
+                        "no_new_issues": 1.0,
+                        "reward": 0.9566666666666667,
+                        "target_issue_fixed": 1.0,
+                        "tests_pass": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.938": [
+                            "gh-xjvp-7243-rg9h__KZcWeZW",
+                            "gh-xjvp-7243-rg9h__MAtKGLv"
+                        ],
+                        "0.994": [
+                            "gh-xjvp-7243-rg9h__P3LGpuX"
+                        ]
+                    },
+                    "target_issue_fixed": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__KZcWeZW",
+                            "gh-xjvp-7243-rg9h__MAtKGLv",
+                            "gh-xjvp-7243-rg9h__P3LGpuX"
+                        ]
+                    },
+                    "no_new_issues": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__KZcWeZW",
+                            "gh-xjvp-7243-rg9h__MAtKGLv",
+                            "gh-xjvp-7243-rg9h__P3LGpuX"
+                        ]
+                    },
+                    "tests_pass": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__KZcWeZW",
+                            "gh-xjvp-7243-rg9h__MAtKGLv",
+                            "gh-xjvp-7243-rg9h__P3LGpuX"
+                        ]
+                    },
+                    "code_quality_delta": {
+                        "0.95": [
+                            "gh-xjvp-7243-rg9h__KZcWeZW",
+                            "gh-xjvp-7243-rg9h__MAtKGLv"
+                        ],
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__P3LGpuX"
+                        ]
+                    },
+                    "minimal_diff": {
+                        "0.6533333333333333": [
+                            "gh-xjvp-7243-rg9h__KZcWeZW",
+                            "gh-xjvp-7243-rg9h__MAtKGLv"
+                        ],
+                        "0.96": [
+                            "gh-xjvp-7243-rg9h__P3LGpuX"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        }
+    }
+}

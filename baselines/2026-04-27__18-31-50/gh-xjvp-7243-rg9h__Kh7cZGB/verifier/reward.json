@@ -1,0 +1,8 @@
+{
+  "reward": 0.988,
+  "target_issue_fixed": 1.0,
+  "no_new_issues": 1.0,
+  "tests_pass": 1.0,
+  "code_quality_delta": 1.0,
+  "minimal_diff": 0.92
+}

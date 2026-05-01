@@ -1,0 +1,67 @@
+# Harbor JobConfig — production agent sweep for the GHSA-xjvp-7243-rg9h task.
+#
+# Each (agent, model) cell runs 3 attempts. Mean-of-attempts is the
+# convention harbor uses for n_attempts > 1 (see harbor/metrics/mean.py),
+# matching terminal-bench's published methodology.
+#
+# Cells were selected from the top of the terminal-bench@2.0 leaderboard
+# at the time of writing — they cover the production agent harnesses
+# most users actually deploy, paired with the strongest current
+# coding-grade models from each provider.
+#
+# Run:
+#   export ANTHROPIC_API_KEY=...
+#   export OPENAI_API_KEY=...
+#   export GEMINI_API_KEY=...
+#   harbor run -c tools/sweep.yaml --jobs-dir baselines/ --yes
+#
+# Output: baselines/<run_id>/<task>__<trial>/{config.json,result.json,
+# verifier/reward.json,...}. Then `python3 tools/aggregate.py` collapses
+# trials into a leaderboard with one row per (agent, model) cell.
+
+jobs_dir: baselines
+n_attempts: 3
+timeout_multiplier: 1.0
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
+  quiet: false
+
+environment:
+  type: docker
+  force_build: false   # the deepsource-gym/gh-xjvp-7243-rg9h:dev image
+                       # is reused across cells; rebuild only when the
+                       # task's environment/Dockerfile changes.
+  delete: true
+  env:
+    - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    - OPENAI_API_KEY=${OPENAI_API_KEY}
+    - GEMINI_API_KEY=${GEMINI_API_KEY}
+
+agents:
+  # Anthropic stack — claude-code is the official harness.
+  - name: claude-code
+    model_name: anthropic/claude-opus-4-6
+  - name: claude-code
+    model_name: anthropic/claude-haiku-4-5
+
+  # OpenAI stack — codex is the official harness; both flagship and
+  # codex-tuned variants land near the top of terminal-bench@2.0.
+  - name: codex
+    model_name: openai/gpt-5.4
+  - name: codex
+    model_name: openai/gpt-5.3-codex
+
+  # Google stack — gemini-cli with the latest Pro preview.
+  - name: gemini-cli
+    model_name: gemini/gemini-3-pro-preview
+
+  # Cross-harness datapoint: aider against an OpenAI model.
+  # Useful because it shows whether harness or model dominates.
+  - name: aider
+    model_name: openai/gpt-5.4
+
+datasets:
+  - path: .
+    task_names: ["gh-xjvp-7243-rg9h"]

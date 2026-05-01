@@ -1,0 +1,362 @@
+{
+    "id": "dab49ef8-19c0-4af9-aa84-b5d267ad81c9",
+    "started_at": "2026-04-27T18:31:51.093073",
+    "finished_at": "2026-04-27T18:54:16.900572",
+    "n_total_trials": 15,
+    "stats": {
+        "n_trials": 15,
+        "n_errors": 3,
+        "evals": {
+            "codex__gpt-5-mini__gym-prototype": {
+                "n_trials": 3,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "code_quality_delta": 0.9833333333333334,
+                        "minimal_diff": 0.7044444444444444,
+                        "no_new_issues": 1.0,
+                        "reward": 0.9523333333333334,
+                        "target_issue_fixed": 1.0,
+                        "tests_pass": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.962": [
+                            "gh-xjvp-7243-rg9h__cwV7x3h"
+                        ],
+                        "0.971": [
+                            "gh-xjvp-7243-rg9h__hJRJHti"
+                        ],
+                        "0.924": [
+                            "gh-xjvp-7243-rg9h__qvSpBnn"
+                        ]
+                    },
+                    "target_issue_fixed": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__cwV7x3h",
+                            "gh-xjvp-7243-rg9h__hJRJHti",
+                            "gh-xjvp-7243-rg9h__qvSpBnn"
+                        ]
+                    },
+                    "no_new_issues": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__cwV7x3h",
+                            "gh-xjvp-7243-rg9h__hJRJHti",
+                            "gh-xjvp-7243-rg9h__qvSpBnn"
+                        ]
+                    },
+                    "tests_pass": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__cwV7x3h",
+                            "gh-xjvp-7243-rg9h__hJRJHti",
+                            "gh-xjvp-7243-rg9h__qvSpBnn"
+                        ]
+                    },
+                    "code_quality_delta": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__cwV7x3h",
+                            "gh-xjvp-7243-rg9h__hJRJHti"
+                        ],
+                        "0.95": [
+                            "gh-xjvp-7243-rg9h__qvSpBnn"
+                        ]
+                    },
+                    "minimal_diff": {
+                        "0.7466666666666666": [
+                            "gh-xjvp-7243-rg9h__cwV7x3h"
+                        ],
+                        "0.8066666666666666": [
+                            "gh-xjvp-7243-rg9h__hJRJHti"
+                        ],
+                        "0.56": [
+                            "gh-xjvp-7243-rg9h__qvSpBnn"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            },
+            "codex__gpt-5.2-codex__gym-prototype": {
+                "n_trials": 3,
+                "n_errors": 3,
+                "metrics": [
+                    {
+                        "code_quality_delta": 1.0,
+                        "minimal_diff": 1.0,
+                        "no_new_issues": 1.0,
+                        "reward": 0.0,
+                        "target_issue_fixed": 0.0,
+                        "tests_pass": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "gh-xjvp-7243-rg9h__fH8KdX3",
+                            "gh-xjvp-7243-rg9h__YHZtBf6",
+                            "gh-xjvp-7243-rg9h__nDBwfMF"
+                        ]
+                    },
+                    "target_issue_fixed": {
+                        "0.0": [
+                            "gh-xjvp-7243-rg9h__fH8KdX3",
+                            "gh-xjvp-7243-rg9h__YHZtBf6",
+                            "gh-xjvp-7243-rg9h__nDBwfMF"
+                        ]
+                    },
+                    "no_new_issues": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__fH8KdX3",
+                            "gh-xjvp-7243-rg9h__YHZtBf6",
+                            "gh-xjvp-7243-rg9h__nDBwfMF"
+                        ]
+                    },
+                    "tests_pass": {
+                        "0.0": [
+                            "gh-xjvp-7243-rg9h__fH8KdX3",
+                            "gh-xjvp-7243-rg9h__YHZtBf6",
+                            "gh-xjvp-7243-rg9h__nDBwfMF"
+                        ]
+                    },
+                    "code_quality_delta": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__fH8KdX3",
+                            "gh-xjvp-7243-rg9h__YHZtBf6",
+                            "gh-xjvp-7243-rg9h__nDBwfMF"
+                        ]
+                    },
+                    "minimal_diff": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__fH8KdX3",
+                            "gh-xjvp-7243-rg9h__YHZtBf6",
+                            "gh-xjvp-7243-rg9h__nDBwfMF"
+                        ]
+                    }
+                },
+                "exception_stats": {
+                    "NonZeroAgentExitCodeError": [
+                        "gh-xjvp-7243-rg9h__fH8KdX3",
+                        "gh-xjvp-7243-rg9h__YHZtBf6",
+                        "gh-xjvp-7243-rg9h__nDBwfMF"
+                    ]
+                }
+            },
+            "codex__gpt-5.2__gym-prototype": {
+                "n_trials": 3,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "code_quality_delta": 0.7666666666666666,
+                        "minimal_diff": 0.4533333333333333,
+                        "no_new_issues": 1.0,
+                        "reward": 0.8713333333333333,
+                        "target_issue_fixed": 1.0,
+                        "tests_pass": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.867": [
+                            "gh-xjvp-7243-rg9h__eV8zQQB"
+                        ],
+                        "0.895": [
+                            "gh-xjvp-7243-rg9h__uUJua57"
+                        ],
+                        "0.852": [
+                            "gh-xjvp-7243-rg9h__HiJNd6X"
+                        ]
+                    },
+                    "target_issue_fixed": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__eV8zQQB",
+                            "gh-xjvp-7243-rg9h__uUJua57",
+                            "gh-xjvp-7243-rg9h__HiJNd6X"
+                        ]
+                    },
+                    "no_new_issues": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__eV8zQQB",
+                            "gh-xjvp-7243-rg9h__uUJua57",
+                            "gh-xjvp-7243-rg9h__HiJNd6X"
+                        ]
+                    },
+                    "tests_pass": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__eV8zQQB",
+                            "gh-xjvp-7243-rg9h__uUJua57",
+                            "gh-xjvp-7243-rg9h__HiJNd6X"
+                        ]
+                    },
+                    "code_quality_delta": {
+                        "0.75": [
+                            "gh-xjvp-7243-rg9h__eV8zQQB"
+                        ],
+                        "0.9": [
+                            "gh-xjvp-7243-rg9h__uUJua57"
+                        ],
+                        "0.6499999999999999": [
+                            "gh-xjvp-7243-rg9h__HiJNd6X"
+                        ]
+                    },
+                    "minimal_diff": {
+                        "0.44666666666666666": [
+                            "gh-xjvp-7243-rg9h__eV8zQQB"
+                        ],
+                        "0.43333333333333335": [
+                            "gh-xjvp-7243-rg9h__uUJua57"
+                        ],
+                        "0.48": [
+                            "gh-xjvp-7243-rg9h__HiJNd6X"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            },
+            "gemini-cli__gemini-3.1-pro-preview__gym-prototype": {
+                "n_trials": 3,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "code_quality_delta": 0.9833333333333334,
+                        "minimal_diff": 0.8222222222222223,
+                        "no_new_issues": 1.0,
+                        "reward": 0.9700000000000001,
+                        "target_issue_fixed": 1.0,
+                        "tests_pass": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.932": [
+                            "gh-xjvp-7243-rg9h__8dFA2WS"
+                        ],
+                        "0.99": [
+                            "gh-xjvp-7243-rg9h__9v6mcAZ"
+                        ],
+                        "0.988": [
+                            "gh-xjvp-7243-rg9h__Kh7cZGB"
+                        ]
+                    },
+                    "target_issue_fixed": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__8dFA2WS",
+                            "gh-xjvp-7243-rg9h__9v6mcAZ",
+                            "gh-xjvp-7243-rg9h__Kh7cZGB"
+                        ]
+                    },
+                    "no_new_issues": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__8dFA2WS",
+                            "gh-xjvp-7243-rg9h__9v6mcAZ",
+                            "gh-xjvp-7243-rg9h__Kh7cZGB"
+                        ]
+                    },
+                    "tests_pass": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__8dFA2WS",
+                            "gh-xjvp-7243-rg9h__9v6mcAZ",
+                            "gh-xjvp-7243-rg9h__Kh7cZGB"
+                        ]
+                    },
+                    "code_quality_delta": {
+                        "0.95": [
+                            "gh-xjvp-7243-rg9h__8dFA2WS"
+                        ],
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__9v6mcAZ",
+                            "gh-xjvp-7243-rg9h__Kh7cZGB"
+                        ]
+                    },
+                    "minimal_diff": {
+                        "0.6133333333333333": [
+                            "gh-xjvp-7243-rg9h__8dFA2WS"
+                        ],
+                        "0.9333333333333333": [
+                            "gh-xjvp-7243-rg9h__9v6mcAZ"
+                        ],
+                        "0.92": [
+                            "gh-xjvp-7243-rg9h__Kh7cZGB"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            },
+            "gemini-cli__gemini-3-flash-preview__gym-prototype": {
+                "n_trials": 3,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "code_quality_delta": 0.9333333333333332,
+                        "minimal_diff": 0.7000000000000001,
+                        "no_new_issues": 0.6666666666666666,
+                        "reward": 0.875,
+                        "target_issue_fixed": 1.0,
+                        "tests_pass": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.714": [
+                            "gh-xjvp-7243-rg9h__yw3or5P"
+                        ],
+                        "0.982": [
+                            "gh-xjvp-7243-rg9h__jsDvurc"
+                        ],
+                        "0.929": [
+                            "gh-xjvp-7243-rg9h__wVp59Jy"
+                        ]
+                    },
+                    "target_issue_fixed": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__yw3or5P",
+                            "gh-xjvp-7243-rg9h__jsDvurc",
+                            "gh-xjvp-7243-rg9h__wVp59Jy"
+                        ]
+                    },
+                    "no_new_issues": {
+                        "0.0": [
+                            "gh-xjvp-7243-rg9h__yw3or5P"
+                        ],
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__jsDvurc",
+                            "gh-xjvp-7243-rg9h__wVp59Jy"
+                        ]
+                    },
+                    "tests_pass": {
+                        "1.0": [
+                            "gh-xjvp-7243-rg9h__yw3or5P",
+                            "gh-xjvp-7243-rg9h__jsDvurc",
+                            "gh-xjvp-7243-rg9h__wVp59Jy"
+                        ]
+                    },
+                    "code_quality_delta": {
+                        "0.9": [
+                            "gh-xjvp-7243-rg9h__yw3or5P"
+                        ],
+                        "0.95": [
+                            "gh-xjvp-7243-rg9h__jsDvurc",
+                            "gh-xjvp-7243-rg9h__wVp59Jy"
+                        ]
+                    },
+                    "minimal_diff": {
+                        "0.56": [
+                            "gh-xjvp-7243-rg9h__yw3or5P"
+                        ],
+                        "0.9466666666666667": [
+                            "gh-xjvp-7243-rg9h__jsDvurc"
+                        ],
+                        "0.5933333333333333": [
+                            "gh-xjvp-7243-rg9h__wVp59Jy"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        }
+    }
+}
